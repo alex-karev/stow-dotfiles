@@ -1,0 +1,6 @@
+require("config")
+require("lazy").setup("plugins")
+require("config.keymaps")
+require("config.options")
+require("config.lsp")
+require("config.settings")

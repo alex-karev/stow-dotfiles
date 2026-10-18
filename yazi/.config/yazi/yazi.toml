@@ -1,0 +1,9 @@
+[opener]
+nomacs = [
+    { run = 'nomacs %s', orphan = true, desc = "Open with nomacs" }
+]
+
+[open]
+prepend_rules = [
+	{ mime = "image/*", use = "nomacs" },
+]
