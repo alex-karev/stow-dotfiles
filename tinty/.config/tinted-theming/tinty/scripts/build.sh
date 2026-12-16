@@ -18,8 +18,11 @@ import sys
 import tomllib
 
 root, work = map(Path, sys.argv[1:])
-with (root / "accents.toml").open("rb") as file:
-    accents = tomllib.load(file)
+try:
+    with (root / "accents.toml").open("rb") as file:
+        accents = tomllib.load(file)
+except FileNotFoundError:
+    accents = {"primary": "blue", "secondary": "purple"}
 if set(accents) != {"primary", "secondary"}:
     raise SystemExit("accents.toml must define primary and secondary")
 color_slots = {

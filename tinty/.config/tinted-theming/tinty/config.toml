@@ -1,5 +1,11 @@
 # Local templates live beside this config in the Stow-linked directory.
 # Use scripts/build.sh to resolve accents.toml before building themes.
+# Optional accents.toml beside this config (both keys required when present):
+#   primary = "blue"
+#   secondary = "purple"
+# These are also the defaults when accents.toml is missing.
+# Values: base00-base0F or red, orange, yellow, green, cyan, blue,
+# purple (alias: magenta), brown. Color names are case-insensitive.
 # Generated themes use Tinty names; Neovim loads a Base16 Lua colorscheme.
 # Base16: base00-02 surfaces, base03 outline, base04-05 text,
 # base08 error, base0B tertiary, base0D primary, base0E secondary.
