@@ -1,0 +1,3 @@
+# Shared UI accents. Rebuild templates after changing these Base16 slots.
+primary = "base09"   # orange
+secondary = "base08" # red

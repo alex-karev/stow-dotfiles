@@ -1,0 +1,65 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Resolve shared accent aliases without changing the source templates.
+script=$(readlink -f -- "${BASH_SOURCE[0]}")
+root=$(cd -- "$(dirname -- "$script")/.." && pwd)
+mkdir -p "$HOME/.cache"
+exec 9> "$HOME/.cache/tinty-build.lock"
+flock 9
+work=$(mktemp -d "$root/.build.XXXXXX")
+trap 'rm -rf -- "$work"' EXIT
+trap 'exit 130' INT TERM
+
+python3 - "$root" "$work" <<'PY'
+from pathlib import Path
+import re
+import sys
+import tomllib
+
+root, work = map(Path, sys.argv[1:])
+with (root / "accents.toml").open("rb") as file:
+    accents = tomllib.load(file)
+if set(accents) != {"primary", "secondary"}:
+    raise SystemExit("accents.toml must define primary and secondary")
+for name, slot in accents.items():
+    if not isinstance(slot, str) or not re.fullmatch(r"base0[0-9A-Fa-f]", slot):
+        raise SystemExit(f"Invalid {name} slot: {slot!r}; expected base00 through base0F")
+    accents[name] = slot[:4] + slot[4:].upper()
+
+# Alias suffixes match the Base16 builder's native color representations.
+pattern = re.compile(r"\{\{\s*(primary|secondary)(-[a-z0-9-]+)\s*\}\}")
+valid_suffix = re.compile(r"-(?:hex(?:-bgr|-[rgb])?|rgb(?:16)?-[rgb]|dec-[rgb])")
+target = work / "templates"
+target.mkdir()
+for source in sorted((root / "templates").iterdir()):
+    if source.suffix not in {".mustache", ".yaml"}:
+        continue
+    content = source.read_text()
+    for alias, suffix in pattern.findall(content):
+        if not valid_suffix.fullmatch(suffix):
+            raise SystemExit(f"Unsupported accent format in {source.name}: {alias}{suffix}")
+    content = pattern.sub(lambda match: "{{" + accents[match[1]] + match[2] + "}}", content)
+    if re.search(r"\{\{\s*(?:primary|secondary)\b", content):
+        raise SystemExit(f"Unresolved accent alias in {source.name}")
+    (target / source.name).write_text(content)
+print(f"Building themes: primary={accents['primary']}, secondary={accents['secondary']}", flush=True)
+PY
+
+# Build in isolation; leave existing themes untouched if Tinty fails.
+tinty --config "$root/config.toml" build "$work" "$@"
+
+python3 - "$work/themes" "$root/themes" <<'PY'
+from pathlib import Path
+import os
+import sys
+
+source, target = map(Path, sys.argv[1:])
+if not source.is_dir():
+    raise SystemExit("Tinty did not produce a themes directory")
+for path in source.rglob("*"):
+    if path.is_file():
+        destination = target / path.relative_to(source)
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        os.replace(path, destination)
+PY

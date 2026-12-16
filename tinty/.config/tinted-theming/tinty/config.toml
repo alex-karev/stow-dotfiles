@@ -1,0 +1,160 @@
+# Local templates live beside this config in the Stow-linked directory.
+# Use scripts/build.sh to resolve accents.toml before building themes.
+# Generated themes use Tinty names; Neovim loads a Base16 Lua colorscheme.
+# Base16: base00-02 surfaces, base03 outline, base04-05 text,
+# base08 error, base0B tertiary, base0D primary, base0E secondary.
+# Material containers share Base16 selection colors; filters use palette slots.
+shell = "bash -c '{}'"
+default-scheme = "base16-default-dark"
+
+[[items]]
+name = "gtk3"
+path = "~/.config/tinted-theming/tinty"
+themes-dir = "themes/gtk"
+supported-systems = ["base16"]
+write-to-file = ["~/.config/gtk-3.0/gtk.css"]
+hook = 'gsettings set org.gnome.desktop.interface gtk-theme ""; gsettings set org.gnome.desktop.interface gtk-theme "adw-gtk3-$TINTY_SCHEME_VARIANT"'
+
+[[items]]
+name = "gtk4"
+path = "~/.config/tinted-theming/tinty"
+themes-dir = "themes/gtk"
+supported-systems = ["base16"]
+write-to-file = ["~/.config/gtk-4.0/gtk.css"]
+hook = 'bash "$HOME/.config/tinted-theming/tinty/scripts/gtk-themes-reload.sh"'
+
+[[items]]
+name = "qt5ct"
+path = "~/.config/tinted-theming/tinty"
+themes-dir = "themes/qtct"
+supported-systems = ["base16"]
+write-to-file = ["~/.config/qt5ct/colors/tinty.conf"]
+
+[[items]]
+name = "qt6ct"
+path = "~/.config/tinted-theming/tinty"
+themes-dir = "themes/qtct"
+supported-systems = ["base16"]
+write-to-file = ["~/.config/qt6ct/colors/tinty.conf"]
+hook = 'touch "$HOME/.config/qt6ct/qt6ct.conf"'
+
+[[items]]
+name = "kvantum-kvconfig"
+path = "~/.config/tinted-theming/tinty"
+themes-dir = "themes/kvantum"
+supported-systems = ["base16"]
+write-to-file = ["~/.config/Kvantum/tinty/tinty.kvconfig"]
+
+[[items]]
+name = "kvantum-svg"
+path = "~/.config/tinted-theming/tinty"
+themes-dir = "themes/kvantum-svg"
+supported-systems = ["base16"]
+write-to-file = ["~/.config/Kvantum/tinty/tinty.svg"]
+
+[[items]]
+name = "hyprland"
+path = "~/.config/tinted-theming/tinty"
+themes-dir = "themes/hyprland"
+supported-systems = ["base16"]
+write-to-file = ["~/.config/hypr/colors.lua"]
+hook = "hyprctl reload"
+
+[[items]]
+name = "kitty"
+path = "~/.config/tinted-theming/tinty"
+themes-dir = "themes/kitty"
+supported-systems = ["base16"]
+write-to-file = ["~/.config/kitty/themes/Tinty.conf"]
+hook = "kitty +kitten themes --reload-in=all Tinty"
+
+[[items]]
+name = "neovim"
+path = "~/.config/tinted-theming/tinty"
+themes-dir = "themes/neovim"
+supported-systems = ["base16"]
+write-to-file = ["~/.config/nvim/colors/tinty.lua"]
+
+[[items]]
+name = "yazi"
+path = "~/.config/tinted-theming/tinty"
+themes-dir = "themes/yazi"
+supported-systems = ["base16"]
+write-to-file = ["~/.config/yazi/theme.toml"]
+
+[[items]]
+name = "noctalia"
+path = "~/.config/tinted-theming/tinty"
+themes-dir = "themes/noctalia"
+supported-systems = ["base16"]
+write-to-file = ["~/.config/noctalia/palettes/tinty.json"]
+hook = "noctalia msg config-reload"
+
+[[items]]
+name = "foot"
+path = "~/.config/tinted-theming/tinty"
+themes-dir = "themes/foot"
+supported-systems = ["base16"]
+write-to-file = ["~/.config/foot/colors.ini"]
+
+[[items]]
+name = "btop"
+path = "~/.config/tinted-theming/tinty"
+themes-dir = "themes/btop"
+supported-systems = ["base16"]
+write-to-file = ["~/.config/btop/themes/tinty.theme"]
+hook = "pkill -USR2 -u $(id -u) -x btop || true"
+
+[[items]]
+name = "terminal-sequences"
+path = "~/.config/tinted-theming/tinty"
+themes-dir = "themes/terminal-sequences"
+supported-systems = ["base16"]
+write-to-file = ["~/.cache/terminal-sequences"]
+hook = 'bash "$HOME/.config/tinted-theming/tinty/scripts/terminal-recolor.sh"'
+
+[[items]]
+name = "clin"
+path = "~/.config/tinted-theming/tinty"
+themes-dir = "themes/clin"
+supported-systems = ["base16"]
+write-to-file = ["~/.config/clin/themes/tinty.toml"]
+
+[[items]]
+name = "tmux"
+path = "~/.config/tinted-theming/tinty"
+themes-dir = "themes/tmux"
+supported-systems = ["base16"]
+write-to-file = ["~/.config/tmux/colors.conf"]
+hook = 'if tmux list-sessions >/dev/null 2>&1; then tmux source-file "$HOME/.config/tmux/colors.conf"; fi'
+
+[[items]]
+name = "zen-userchrome"
+path = "~/.config/tinted-theming/tinty"
+themes-dir = "themes/zen-userchrome"
+supported-systems = ["base16"]
+write-to-file = ["~/.var/app/app.zen_browser.zen/.zen/inu34ona.Default (release)/chrome/userChrome.css"]
+
+[[items]]
+name = "zen-usercontent"
+path = "~/.config/tinted-theming/tinty"
+themes-dir = "themes/zen-usercontent"
+supported-systems = ["base16"]
+write-to-file = ["~/.var/app/app.zen_browser.zen/.zen/inu34ona.Default (release)/chrome/userContent.css"]
+
+# Pi hot-reloads this file once the tinty theme is selected.
+[[items]]
+name = "pi"
+path = "~/.config/tinted-theming/tinty"
+themes-dir = "themes/pi"
+supported-systems = ["base16"]
+write-to-file = ["~/.pi/agent/themes/tinty.json"]
+
+# Run after app hooks so recoloring does not delay their theme reloads.
+[[items]]
+name = "gowall"
+path = "~/.config/tinted-theming/tinty"
+themes-dir = "themes/gowall"
+supported-systems = ["base16"]
+write-to-file = ["~/.config/gowall/config.yml"]
+hook = 'bash "$HOME/.config/tinted-theming/tinty/scripts/gowall-wallpapers.sh"'

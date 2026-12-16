@@ -1,0 +1,83 @@
+/* Tinty Zen Browser Theme */
+:root {
+  --zen-primary-color: #{{primary-hex}} !important;
+  --toolbarbutton-icon-fill: #{{primary-hex}} !important;
+  --toolbar-field-color: #{{base05-hex}} !important;
+  --tab-selected-textcolor: #{{primary-hex}} !important;
+  --toolbar-color: #{{base05-hex}} !important;
+  --arrowpanel-color: #{{base05-hex}} !important;
+  --arrowpanel-background: #{{base01-hex}} !important;
+  --sidebar-text-color: #{{base05-hex}} !important;
+  --zen-main-browser-background: #{{base00-hex}} !important;
+  --zen-main-browser-background-toolbar: #{{base00-hex}} !important;
+}
+
+#zen-browser-background {
+  --zen-main-browser-background: #{{base00-hex}} !important;
+  --zen-background-opacity: 1 !important;
+}
+
+#zen-toolbar-background {
+  --zen-main-browser-background-toolbar: #{{base00-hex}} !important;
+  --zen-background-opacity: 1 !important;
+}
+
+.sidebar-placesTree {
+  background-color: #{{base01-hex}} !important;
+}
+
+#zen-workspaces-button {
+  background-color: #{{base01-hex}} !important;
+}
+
+#TabsToolbar {
+  background-color: #{{base00-hex}} !important;
+}
+
+.urlbar-background {
+  background-color: #{{base01-hex}} !important;
+}
+
+.urlbar-input::selection {
+  color: #{{base00-hex}} !important;
+  background-color: #{{primary-hex}} !important;
+}
+
+.urlbarView-url {
+  color: #{{base04-hex}} !important;
+}
+
+toolbar .toolbarbutton-1 {
+  &:not([disabled]) {
+    &:is([open], [checked])
+      > :is(
+        .toolbarbutton-icon,
+        .toolbarbutton-text,
+        .toolbarbutton-badge-stack
+      ) {
+      fill: #{{secondary-hex}}
+    }
+  }
+}
+
+#zen-appcontent-navbar-container {
+  background-color: #{{base00-hex}} !important;
+}
+
+#PanelUI-menu-button .toolbarbutton-icon,
+#downloads-button .toolbarbutton-icon,
+#unified-extensions-button .toolbarbutton-icon {
+  fill: #{{primary-hex}} !important;
+  color: #{{primary-hex}} !important;
+}
+
+#PanelUI-menu-button .toolbarbutton-badge-stack,
+#downloads-button .toolbarbutton-badge-stack,
+#unified-extensions-button .toolbarbutton-badge-stack {
+  fill: #{{primary-hex}} !important;
+  color: #{{primary-hex}} !important;
+}
+
+toolbar .toolbarbutton-1 > .toolbarbutton-icon {
+  fill: #{{primary-hex}} !important;
+}

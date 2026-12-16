@@ -20,6 +20,7 @@ return {
 		latex = {
 			enabled = true,
 			render_modes = true,
+			-- converter = { "utftex" },
 		},
 		link = {
 			image_custom = false,

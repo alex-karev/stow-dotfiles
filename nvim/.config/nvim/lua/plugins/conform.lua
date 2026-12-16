@@ -19,7 +19,7 @@ return {
 			javascript = { "prettierd" },
 			typescript = { "prettierd" },
 			svelte = { "prettierd" },
-      rust = { "rustfmt", lsp_format = "fallback" },
+			rust = { "rustfmt", lsp_format = "fallback" },
 		},
 	},
 }

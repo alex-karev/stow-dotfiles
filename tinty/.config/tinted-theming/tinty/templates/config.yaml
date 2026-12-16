@@ -1,0 +1,73 @@
+# Generate app files from the same selected Base16 palette.
+pi:
+  filename: "themes/pi/{{ scheme-system }}-{{ scheme-slug }}.json"
+  supported-systems: [base16]
+
+gowall:
+  filename: "themes/gowall/{{ scheme-system }}-{{ scheme-slug }}.yml"
+  supported-systems: [base16]
+
+gtk:
+  filename: "themes/gtk/{{ scheme-system }}-{{ scheme-slug }}.css"
+  supported-systems: [base16]
+
+qtct:
+  filename: "themes/qtct/{{ scheme-system }}-{{ scheme-slug }}.conf"
+  supported-systems: [base16]
+
+kvantum:
+  filename: "themes/kvantum/{{ scheme-system }}-{{ scheme-slug }}.kvconfig"
+  supported-systems: [base16]
+
+kvantum-svg:
+  filename: "themes/kvantum-svg/{{ scheme-system }}-{{ scheme-slug }}.svg"
+  supported-systems: [base16]
+
+hyprland:
+  filename: "themes/hyprland/{{ scheme-system }}-{{ scheme-slug }}.lua"
+  supported-systems: [base16]
+
+kitty:
+  filename: "themes/kitty/{{ scheme-system }}-{{ scheme-slug }}.conf"
+  supported-systems: [base16]
+
+neovim:
+  filename: "themes/neovim/{{ scheme-system }}-{{ scheme-slug }}.lua"
+  supported-systems: [base16]
+
+yazi:
+  filename: "themes/yazi/{{ scheme-system }}-{{ scheme-slug }}.toml"
+  supported-systems: [base16]
+
+noctalia:
+  filename: "themes/noctalia/{{ scheme-system }}-{{ scheme-slug }}.json"
+  supported-systems: [base16]
+
+foot:
+  filename: "themes/foot/{{ scheme-system }}-{{ scheme-slug }}.ini"
+  supported-systems: [base16]
+
+btop:
+  filename: "themes/btop/{{ scheme-system }}-{{ scheme-slug }}.theme"
+  supported-systems: [base16]
+
+terminal-sequences:
+  filename: "themes/terminal-sequences/{{ scheme-system }}-{{ scheme-slug }}.txt"
+  supported-systems: [base16]
+
+clin:
+  filename: "themes/clin/{{ scheme-system }}-{{ scheme-slug }}.toml"
+  supported-systems: [base16]
+
+tmux:
+  filename: "themes/tmux/{{ scheme-system }}-{{ scheme-slug }}.conf"
+  supported-systems: [base16]
+
+zen-userchrome:
+  filename: "themes/zen-userchrome/{{ scheme-system }}-{{ scheme-slug }}.css"
+  supported-systems: [base16]
+
+zen-usercontent:
+  filename: "themes/zen-usercontent/{{ scheme-system }}-{{ scheme-slug }}.css"
+  supported-systems: [base16]
+

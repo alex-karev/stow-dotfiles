@@ -47,7 +47,6 @@ post_hook = "kitty +kitten themes --reload-in=all Matugen"
 [templates.neovim]
 input_path = "./templates/nvim-colors.json"
 output_path = "~/.config/matugen/themes/nvim-colors.json"
-post_hook = "pkill -SIGUSR1 nvim || true"
 
 [templates.yazi]
 input_path = './templates/yazi-theme.toml'
@@ -83,8 +82,8 @@ post_hook = 'tmux source-file ~/.config/tmux/colors.conf'
 
 [templates.zen-userchrome]
 input_path = './templates/zen-userchrome.css'
-output_path = '~/.var/app/app.zen_browser.zen/.zen/96uxl4j8.Default (release)/chrome/userChrome.css'
+output_path = '~/.var/app/app.zen_browser.zen/.zen/inu34ona.Default (release)/chrome/userChrome.css'
 
 [templates.zen-usercontent]
 input_path = './templates/zen-usercontent.css'
-output_path = '~/.var/app/app.zen_browser.zen/.zen/96uxl4j8.Default (release)/chrome/userContent.css'
+output_path = '~/.var/app/app.zen_browser.zen/.zen/inu34ona.Default (release)/chrome/userContent.css'

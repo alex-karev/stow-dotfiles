@@ -76,7 +76,7 @@ export TERM="xterm-256color"
 export EDITOR="nvim"
 export VISUAL="nvim"
 export SHELL=/bin/zsh
-export PATH="$PATH:/opt/zig:/opt/llama-cpp:$HOME/.cargo/bin:$HOME/.local/share/scripts:$HOME/.local/share/flatpak/exports/bin:/var/lib/flatpak/exports/bin"
+export PATH="$PATH:/opt/zig:/opt/llama-cpp:$HOME/.cargo/bin:$HOME/.local/share/scripts:$HOME/.local/share/flatpak/exports/bin:/var/lib/flatpak/exports/bin:$HOME/.local/bin:$HOME/.pi/agent/bin"
 export XDG_DATA_DIRS="$XDG_DATA_DIRS:$HOME/.local/share/flatpak/exports/share:/var/lib/flatpak/exports/share:$HOME/.local/share/icons"
 export DIRENV_LOG_FORMAT=""
 export https_proxy=http://127.0.0.1:7897 http_proxy=http://127.0.0.1:7897 all_proxy=socks5://127.0.0.1:7897

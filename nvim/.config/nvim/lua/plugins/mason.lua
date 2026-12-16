@@ -8,7 +8,17 @@ return {
 				"stylua",
         "tree-sitter-cli",
         "basedpyright",
-        "ruff"
+        "ruff",
+        "json-lsp",
+        "css-lsp",
+        "cmake-language-server",
+        "svelte-language-server",
+        "clangd",
+        "html-lsp",
+        "rust-analyzer",
+        "texlab",
+        "vtsls",
+        "lua-language-server"
 			},
 			auto_update = false,
 			run_on_start = true,

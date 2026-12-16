@@ -7,6 +7,7 @@ local repl = terminal .. terminal_flag .. "'repl' -f 'monospace:size=20' ~/.loca
 local fetch = terminal .. terminal_flag .. "'fetch' bash -c 'sleep 0.2 && fastfetch && read'"
 local notes = terminal .. " ~/.local/share/scripts/yazi-last.sh yazi-last-note ~/Data/Notes"
 local quicknote = terminal .. terminal_flag .. "'quicknote' ~/.local/share/scripts/nvim-quicknote.sh"
+local stt = "handy --toggle-transcription"
 local menu = "noctalia msg panel-toggle launcher"
 local volumeUp = "noctalia msg volume-up"
 local volumeDown = "noctalia msg volume-down"
@@ -16,23 +17,24 @@ local brightnessDown = "noctalia msg brightness-down"
 -- local screenshooter = 'grim -g "$(slurp)" - |  flatpak run be.alexandervanhee.gradia'
 local screenshooter = "noctalia msg screenshot-region"
 local screenshooter_full = "noctalia msg screenshot-fullscreen pick"
-local toggle_vpn = "~/.local/share/scripts/clash-switch.py"
+local toggle_vpn = "minohomo --window"
 local animationSpeed = 12
 local mainMod = "SUPER"
 
--- Colors with matugen
-function get_colors()
-	local path, err = package.searchpath("colors", package.path)
+-- Load Tinty colors, with Base16 defaults for missing palette entries.
+local function get_colors()
+	local palette = {
+		background = "0xff181818",
+		primary = "0xffdc9656",
+		secondary = "0xffab4642",
+	}
+	local path = package.searchpath("colors", package.path)
 	if path then
-		return require("colors")
-	else
-		return {
-			primary = "#ff0000",
-			secondary = "#ff0000",
-			background = "#000000",
-			shadow = "#000000",
-		}
+		for name, value in pairs(dofile(path)) do
+			palette[name] = value
+		end
 	end
+	return palette
 end
 local colors = get_colors()
 
@@ -40,6 +42,7 @@ local colors = get_colors()
 hl.on("hyprland.start", function()
 	hl.exec_cmd("noctalia")
 	hl.exec_cmd("fcitx5 -D")
+	hl.exec_cmd("systemctl --user start hyprpolkitagent")
 end)
 
 -- Env
@@ -58,9 +61,9 @@ hl.env("QT_QPA_PLATFORMTHEME", "qt6ct")
 --hl.env("QT_FONT_DPI", "192")
 --hl.env("XCURSOR_SIZE", "24")
 --hl.env("HYPRCURSOR_SIZE", "24")
-hl.env("https_proxy", "http://127.0.0.1:7897")
-hl.env("http_proxy", "http://127.0.0.1:7897")
-hl.env("all_proxy", "socks5://127.0.0.1:7897")
+-- hl.env("https_proxy", "http://127.0.0.1:7897")
+-- hl.env("http_proxy", "http://127.0.0.1:7897")
+-- hl.env("all_proxy", "socks5://127.0.0.1:7897")
 hl.env("XDG_DATA_DIRS", "/var/lib/flatpak/exports/share:/usr/local/share/:/usr/share/:/home/alex/.local/share/icons:/home/alex/.local/share/flatpak/exports/share:/home/alex/.local/share/icons")
 
 -- Look and feel
@@ -87,7 +90,7 @@ hl.config({
 			enabled = false,
 			range = 6,
 			render_power = 3,
-			color = colors.shadow,
+			color = colors.background,
 		},
 
 		blur = {
@@ -185,11 +188,14 @@ hl.bind(mainMod .. " + SHIFT + U", hl.dsp.exec_cmd(repl))
 hl.bind(mainMod .. " + N", hl.dsp.exec_cmd(notes))
 hl.bind(mainMod .. " + SHIFT + N", hl.dsp.exec_cmd(quicknote))
 hl.bind(mainMod .. " + SHIFT + F", hl.dsp.exec_cmd(fetch))
+hl.bind(mainMod .. " + SHIFT + T", hl.dsp.exec_cmd("~/.local/bin/tinted-gallery"))
 hl.bind(mainMod .. " + SHIFT + V", hl.dsp.exec_cmd(toggle_vpn))
 hl.bind(mainMod .. " + R", hl.dsp.exec_cmd(menu))
 hl.bind(mainMod .. " + S", hl.dsp.exec_cmd(screenshooter))
 hl.bind(mainMod .. " + SHIFT + S", hl.dsp.exec_cmd(screenshooter_full))
 hl.bind(mainMod .. " + C", hl.dsp.window.close())
+hl.bind(mainMod .. " + SHIFT + XF86TouchpadOff", hl.dsp.exec_cmd(stt))
+hl.bind(mainMod .. " + Q", hl.dsp.exec_cmd(stt))
 
 -- Special
 hl.bind(mainMod .. " + SHIFT + Q", hl.dsp.exit())
@@ -218,6 +224,27 @@ hl.bind(mainMod .. " + BracketLeft", hl.dsp.layout("consume_or_expel prev"))
 hl.bind(mainMod .. " + BracketRight", hl.dsp.layout("consume_or_expel next"))
 hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen({ mode = "fullscreen", action = "toggle" }))
 hl.bind(mainMod .. " + T", hl.dsp.window.float({ action = "toggle" }))
+-- Toggle focus between floating and tiled windows on the current workspace.
+hl.bind(mainMod .. " + Space", function()
+	local active = hl.get_active_window()
+	local monitor = hl.get_active_monitor()
+	local workspace = monitor and (monitor.active_special_workspace or monitor.active_workspace)
+	if not workspace then
+		return
+	end
+	local focus_floating = not (active and active.floating)
+	local target
+	for _, window in ipairs(hl.get_windows({ workspace = workspace, floating = focus_floating, mapped = true })) do
+		if window.visible and not window.hidden and window.accepts_input then
+			if not target or window.focus_history_id < target.focus_history_id then
+				target = window
+			end
+		end
+	end
+	if target then
+		hl.dispatch(hl.dsp.focus({ window = target }))
+	end
+end)
 hl.bind(mainMod .. " + J", hl.dsp.focus({ direction = "down" }))
 hl.bind(mainMod .. " + K", hl.dsp.focus({ direction = "up" }))
 hl.bind(mainMod .. " + SHIFT + J", hl.dsp.window.move({ direction = "down" }))
@@ -253,6 +280,14 @@ hl.bind(mainMod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
 
 -- Windows
 
+-- Keep subagent Chromium windows in the background, including activation requests.
+hl.window_rule({
+	name = "chromium-background",
+	match = { class = "^(chromium|Chromium|chromium-browser)$" },
+	workspace = "10 silent",
+	no_initial_focus = true,
+})
+
 -- Ignore maximize requests from all apps
 local suppressMaximizeRule = hl.window_rule({
 	name = "suppress-maximize-events",
@@ -279,6 +314,7 @@ hl.window_rule({
 -- Floating windows
 local floating_size = 0.7
 local floating = {
+	{ class = "^chrome-127[.]0[.]0[.]1__-tinty-gallery$" },
 	{ class = "be.alexandervanhee.gradia" },
 	{ class = "com.gabm.satty" },
 	{ class = "yazi" },
@@ -294,10 +330,10 @@ for _, match in ipairs(floating) do
 		size = { "monitor_w*" .. floating_size, "monitor_h*" .. floating_size },
 	})
 	match.float = true
-	hl.window_rule({
-		match = match,
-		stay_focused = true,
-	})
+	-- hl.window_rule({
+	-- 	match = match,
+	-- 	stay_focused = true,
+	-- })
 end
 
 -- Wechat

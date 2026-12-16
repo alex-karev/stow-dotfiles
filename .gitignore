@@ -3,3 +3,9 @@ matugen/.config/matugen/themes/nvim-colors.json
 noctalia/.config/noctalia/palettes/matugen.json
 hyprland/.config/hypr/colors.lua
 clin/.config/clin/themes/matugen.toml
+tinty/.config/tinted-theming/tinty/themes/
+tinty/.config/tinted-theming/tinty/.build.*/
+nvim/.config/nvim/colors/tinty.lua
+noctalia/.config/noctalia/palettes/tinty.json
+clin/.config/clin/themes/tinty.toml
+pi

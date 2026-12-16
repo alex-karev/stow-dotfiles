@@ -5,7 +5,7 @@
       "binaryPrefix": "si"
     },
     "color": "red",
-    "separator": "   "
+    "separator": "   ",
   },
   "modules": [
     "title",
@@ -20,7 +20,7 @@
     "disk",
     {
       "type": "display",
-      "format": "{2}x{3} @ {4} Hz [{7}]"
+      "format": "{1}x{2} @ {3} Hz [{7}]"
     },
     {
       "type": "battery",

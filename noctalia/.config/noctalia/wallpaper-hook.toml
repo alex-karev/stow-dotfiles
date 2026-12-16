@@ -1,2 +1,0 @@
-[hooks]
-wallpaper_changed = "~/.cargo/bin/matugen image --prefer darkness --type scheme-expressive \"$NOCTALIA_WALLPAPER_PATH\""

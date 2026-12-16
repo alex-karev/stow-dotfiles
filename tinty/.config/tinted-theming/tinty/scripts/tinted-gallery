@@ -1,0 +1,64 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Open the interactive Tinty gallery in a standalone browser window.
+for dependency in tinty chromium curl; do
+    if ! command -v "$dependency" >/dev/null 2>&1; then
+        printf 'tinted-gallery: missing command: %s\n' "$dependency" >&2
+        exit 1
+    fi
+done
+
+url="http://127.0.0.1:8787"
+tmp=$(mktemp -d)
+gallery_pid=""
+browser_pid=""
+
+# Stop only our processes before removing their temporary files.
+cleanup() {
+    if [[ -n "$browser_pid" ]]; then
+        kill "$browser_pid" 2>/dev/null || true
+        wait "$browser_pid" 2>/dev/null || true
+    fi
+    if [[ -n "$gallery_pid" ]]; then
+        kill "$gallery_pid" 2>/dev/null || true
+        wait "$gallery_pid" 2>/dev/null || true
+    fi
+    rm -rf -- "$tmp"
+}
+trap cleanup EXIT
+trap 'exit 130' INT TERM
+
+# Refuse to connect to an unrelated server or another gallery instance.
+if curl --silent --fail --max-time 1 "$url" >/dev/null; then
+    printf 'tinted-gallery: port 8787 is already in use\n' >&2
+    exit 1
+fi
+
+tinty gallery --no-open --port 8787 >"$tmp/gallery.log" 2>&1 &
+gallery_pid=$!
+for ((i = 0; i < 120; i++)); do
+    if ! kill -0 "$gallery_pid" 2>/dev/null; then
+        tail -n 30 "$tmp/gallery.log" >&2
+        exit 1
+    fi
+    if curl --silent --fail --max-time 1 "$url" >/dev/null; then
+        break
+    fi
+    sleep 0.1
+done
+curl --silent --fail --max-time 1 "$url" >/dev/null
+
+# Chromium app-mode classes include the profile directory, not --class.
+chromium \
+    --user-data-dir="$tmp/browser" \
+    --profile-directory=tinty-gallery \
+    --window-size=1100,750 \
+    --no-first-run \
+    --disable-background-mode \
+    --app="$url" >"$tmp/browser.log" 2>&1 &
+browser_pid=$!
+if ! wait "$browser_pid"; then
+    tail -n 30 "$tmp/browser.log" >&2
+    exit 1
+fi
