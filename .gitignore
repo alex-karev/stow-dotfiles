@@ -8,4 +8,6 @@ tinty/.config/tinted-theming/tinty/.build.*/
 nvim/.config/nvim/colors/tinty.lua
 noctalia/.config/noctalia/palettes/tinty.json
 clin/.config/clin/themes/tinty.toml
+tmux/.config/tmux/colors.conf
+yazi/.config/yazi/theme.toml
 pi

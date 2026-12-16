@@ -22,9 +22,24 @@ with (root / "accents.toml").open("rb") as file:
     accents = tomllib.load(file)
 if set(accents) != {"primary", "secondary"}:
     raise SystemExit("accents.toml must define primary and secondary")
-for name, slot in accents.items():
+color_slots = {
+    "red": "base08",
+    "orange": "base09",
+    "yellow": "base0A",
+    "green": "base0B",
+    "cyan": "base0C",
+    "blue": "base0D",
+    "purple": "base0E",
+    "magenta": "base0E",
+    "brown": "base0F",
+}
+for name, value in accents.items():
+    slot = color_slots.get(value.lower(), value) if isinstance(value, str) else value
     if not isinstance(slot, str) or not re.fullmatch(r"base0[0-9A-Fa-f]", slot):
-        raise SystemExit(f"Invalid {name} slot: {slot!r}; expected base00 through base0F")
+        raise SystemExit(
+            f"Invalid {name} slot: {value!r}; expected base00 through base0F "
+            f"or a color name ({', '.join(color_slots)})"
+        )
     accents[name] = slot[:4] + slot[4:].upper()
 
 # Alias suffixes match the Base16 builder's native color representations.
