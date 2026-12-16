@@ -8,6 +8,7 @@ local fetch = terminal .. terminal_flag .. "'fetch' bash -c 'sleep 0.2 && fastfe
 local notes = terminal .. " ~/.local/share/scripts/yazi-last.sh yazi-last-note ~/Data/Notes"
 local quicknote = terminal .. terminal_flag .. "'quicknote' ~/.local/share/scripts/nvim-quicknote.sh"
 local stt = "handy --toggle-transcription"
+local theme_picker = "~/.local/bin/tinted-gallery"
 local menu = "noctalia msg panel-toggle launcher"
 local volumeUp = "noctalia msg volume-up"
 local volumeDown = "noctalia msg volume-down"
@@ -17,6 +18,7 @@ local brightnessDown = "noctalia msg brightness-down"
 -- local screenshooter = 'grim -g "$(slurp)" - |  flatpak run be.alexandervanhee.gradia'
 local screenshooter = "noctalia msg screenshot-region"
 local screenshooter_full = "noctalia msg screenshot-fullscreen pick"
+local screenlocker = "noctalia msg session lock"
 local toggle_vpn = "minohomo --window"
 local animationSpeed = 12
 local mainMod = "SUPER"
@@ -188,16 +190,16 @@ hl.bind(mainMod .. " + SHIFT + U", hl.dsp.exec_cmd(repl))
 hl.bind(mainMod .. " + N", hl.dsp.exec_cmd(notes))
 hl.bind(mainMod .. " + SHIFT + N", hl.dsp.exec_cmd(quicknote))
 hl.bind(mainMod .. " + SHIFT + F", hl.dsp.exec_cmd(fetch))
-hl.bind(mainMod .. " + SHIFT + T", hl.dsp.exec_cmd("~/.local/bin/tinted-gallery"))
+hl.bind(mainMod .. " + SHIFT + T", hl.dsp.exec_cmd(theme_picker))
 hl.bind(mainMod .. " + SHIFT + V", hl.dsp.exec_cmd(toggle_vpn))
 hl.bind(mainMod .. " + R", hl.dsp.exec_cmd(menu))
 hl.bind(mainMod .. " + S", hl.dsp.exec_cmd(screenshooter))
 hl.bind(mainMod .. " + SHIFT + S", hl.dsp.exec_cmd(screenshooter_full))
 hl.bind(mainMod .. " + C", hl.dsp.window.close())
 hl.bind(mainMod .. " + SHIFT + XF86TouchpadOff", hl.dsp.exec_cmd(stt))
-hl.bind(mainMod .. " + Q", hl.dsp.exec_cmd(stt))
 
 -- Special
+hl.bind(mainMod .. " + Q", hl.dsp.exec_cmd(screenlocker))
 hl.bind(mainMod .. " + SHIFT + Q", hl.dsp.exit())
 
 -- Layout
