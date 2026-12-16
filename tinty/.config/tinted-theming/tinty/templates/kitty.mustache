@@ -17,16 +17,16 @@ color3                #{{base0A-hex}}
 color4                #{{base0D-hex}}
 color5                #{{base0E-hex}}
 color6                #{{base0C-hex}}
-color7                #{{base05-hex}}
+color7                #{{#base12-hex}}{{base06-hex}}{{/base12-hex}}{{^base12-hex}}{{base05-hex}}{{/base12-hex}}
 
-# Base16 reuses accent colors for bright ANSI colors.
+# Base24 supplies bright accents; Base16 reuses regular accents.
 color8                #{{base03-hex}}
-color9                #{{base08-hex}}
-color10               #{{base0B-hex}}
-color11               #{{base0A-hex}}
-color12               #{{base0D-hex}}
-color13               #{{base0E-hex}}
-color14               #{{base0C-hex}}
+color9                #{{#base12-hex}}{{base12-hex}}{{/base12-hex}}{{^base12-hex}}{{base08-hex}}{{/base12-hex}}
+color10               #{{#base14-hex}}{{base14-hex}}{{/base14-hex}}{{^base14-hex}}{{base0B-hex}}{{/base14-hex}}
+color11               #{{#base13-hex}}{{base13-hex}}{{/base13-hex}}{{^base13-hex}}{{base0A-hex}}{{/base13-hex}}
+color12               #{{#base16-hex}}{{base16-hex}}{{/base16-hex}}{{^base16-hex}}{{base0D-hex}}{{/base16-hex}}
+color13               #{{#base17-hex}}{{base17-hex}}{{/base17-hex}}{{^base17-hex}}{{base0E-hex}}{{/base17-hex}}
+color14               #{{#base15-hex}}{{base15-hex}}{{/base15-hex}}{{^base15-hex}}{{base0C-hex}}{{/base15-hex}}
 color15               #{{base07-hex}}
 
 # --- Starship Prompt Bubbles ---

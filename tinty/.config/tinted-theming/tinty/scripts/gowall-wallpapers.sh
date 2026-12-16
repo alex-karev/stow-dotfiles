@@ -23,8 +23,9 @@ printf 'Tinty: recoloring wallpapers into %s\n' "$output_dir"
 gowall convert --dir "$source_dir" --theme tinty \
     --output "$output_dir" --preview false --yes
 
-# Remove auxiliary directories created by gowall.
-rm -rf -- "$output_dir/ocr" "$output_dir/cluts" "$output_dir/gifs"
+# Remove auxiliary directories, preserving gifs when nonempty.
+rm -rf -- "$output_dir/ocr" "$output_dir/cluts"
+rmdir --ignore-fail-on-non-empty -- "$output_dir/gifs" 2>/dev/null || true
 
 # Refresh through a new image path to bypass Noctalia's texture cache.
 bash "$(dirname -- "${BASH_SOURCE[0]}")/noctalia-refresh-wallpaper.sh"

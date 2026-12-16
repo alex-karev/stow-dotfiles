@@ -1,4 +1,4 @@
-# Tinty template for btop
+# Tinty template for btop. UI and graph accents follow accents.toml.
 
 
 # Colors should be in 6 or 2 character hexadecimal or single spaced rgb decimal: "#RRGGBB", "#BW" or "0-255 0-255 0-255"
@@ -16,13 +16,13 @@ theme[main_bg]=""
 theme[main_fg]="#{{base05-hex}}"
 
 # Title color for boxes
-theme[title]="#{{base0D-hex}}"
+theme[title]="#{{primary-hex}}"
 
 # Highlight color for keyboard shortcuts
-theme[hi_fg]="#{{base0E-hex}}"
+theme[hi_fg]="#{{secondary-hex}}"
 
 # Background color of selected item in processes box
-theme[selected_bg]="#{{base0D-hex}}"
+theme[selected_bg]="#{{primary-hex}}"
 
 # Foreground color of selected item in processes box
 theme[selected_fg]="#{{base00-hex}}"
@@ -31,7 +31,7 @@ theme[selected_fg]="#{{base00-hex}}"
 theme[inactive_fg]="#{{base04-hex}}"
 
 # Misc colors for processes box including mini cpu graphs, details memory graph and details status text
-theme[proc_misc]="#{{base0B-hex}}"
+theme[proc_misc]="#{{primary-hex}}"
 
 # Cpu box outline color
 theme[cpu_box]="#{{base03-hex}}"
@@ -49,17 +49,17 @@ theme[proc_box]="#{{base03-hex}}"
 theme[div_line]="#{{base02-hex}}"
 
 # Temperature graph colors
-theme[temp_start]="#{{base0E-hex}}"
-theme[temp_mid]="#{{base0D-hex}}"
+theme[temp_start]="#{{secondary-hex}}"
+theme[temp_mid]="#{{primary-hex}}"
 theme[temp_end]="#{{base08-hex}}"
 
 # CPU graph colors
-theme[cpu_start]="#{{base0E-hex}}"
-theme[cpu_mid]="#{{base0D-hex}}"
+theme[cpu_start]="#{{secondary-hex}}"
+theme[cpu_mid]="#{{primary-hex}}"
 theme[cpu_end]="#{{base08-hex}}"
 
 # Mem/Disk free meter
-theme[free_start]="#{{base0E-hex}}"
+theme[free_start]="#{{secondary-hex}}"
 theme[free_mid]=""
 theme[free_end]="#{{base02-hex}}"
 
@@ -69,7 +69,7 @@ theme[cached_mid]=""
 theme[cached_end]="#{{base02-hex}}"
 
 # Mem/Disk available meter
-theme[available_start]="#{{base0D-hex}}"
+theme[available_start]="#{{primary-hex}}"
 theme[available_mid]=""
 theme[available_end]="#{{base02-hex}}"
 
@@ -79,11 +79,11 @@ theme[used_mid]=""
 theme[used_end]="#{{base08-hex}}"
 
 # Download graph colors
-theme[download_start]="#{{base0E-hex}}"
-theme[download_mid]="#{{base0D-hex}}"
-theme[download_end]="#{{base0B-hex}}"
+theme[download_start]="#{{base02-hex}}"
+theme[download_mid]="#{{secondary-hex}}"
+theme[download_end]="#{{primary-hex}}"
 
 # Upload graph colors
-theme[upload_start]="#{{base0E-hex}}"
-theme[upload_mid]="#{{base0D-hex}}"
-theme[upload_end]="#{{base0B-hex}}"
+theme[upload_start]="#{{base02-hex}}"
+theme[upload_mid]="#{{primary-hex}}"
+theme[upload_end]="#{{secondary-hex}}"

@@ -1,4 +1,4 @@
--- Apply the selected Base16 palette to editor, terminal, and plugin highlights.
+-- Apply the shared Base16/Base24 core palette to editor and plugin highlights.
 vim.o.background = "{{scheme-variant}}" == "light" and "light" or "dark"
 require("mini.base16").setup({
 	palette = {
@@ -21,6 +21,17 @@ require("mini.base16").setup({
 	},
 	use_cterm = true,
 })
+
+{{#base12-hex}}
+-- mini.base16 repeats normal accents; Base24 supplies distinct terminal brights.
+vim.g.terminal_color_7 = "#{{base06-hex}}"
+vim.g.terminal_color_9 = "#{{base12-hex}}"
+vim.g.terminal_color_10 = "#{{base14-hex}}"
+vim.g.terminal_color_11 = "#{{base13-hex}}"
+vim.g.terminal_color_12 = "#{{base16-hex}}"
+vim.g.terminal_color_13 = "#{{base17-hex}}"
+vim.g.terminal_color_14 = "#{{base15-hex}}"
+{{/base12-hex}}
 
 -- Measure sRGB luminance for comment/background contrast.
 local function luminance(color)

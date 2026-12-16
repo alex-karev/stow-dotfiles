@@ -1,11 +1,13 @@
+# Base24 uses bright accents for search, notifications, and active items.
+# Base16 keeps its original colors.
 # : Manager [[[
 
 [mgr]
 cwd = { fg = "#{{base05-hex}}" }
 
 # Find
-find_keyword  = { fg = "#{{base08-hex}}", bold = true, italic = true, underline = true }
-find_position = { fg = "#{{base08-hex}}", bold = true, italic = true }
+find_keyword  = { fg = "#{{#base12-hex}}{{base12-hex}}{{/base12-hex}}{{^base12-hex}}{{base08-hex}}{{/base12-hex}}", bold = true, italic = true, underline = true }
+find_position = { fg = "#{{#base12-hex}}{{base12-hex}}{{/base12-hex}}{{^base12-hex}}{{base08-hex}}{{/base12-hex}}", bold = true, italic = true }
 
 # Marker
 marker_copied   = { fg = "#{{base0B-hex}}", bg = "#{{base0B-hex}}" }
@@ -99,9 +101,9 @@ separator_style = { fg = "#{{base05-hex}}" }
 # : Notify [[[
 
 [notify]
-title_info  = { fg = "#{{base0B-hex}}" }
-title_warn  = { fg = "#{{primary-hex}}" }
-title_error = { fg = "#{{base08-hex}}" }
+title_info  = { fg = "#{{#base14-hex}}{{base14-hex}}{{/base14-hex}}{{^base14-hex}}{{base0B-hex}}{{/base14-hex}}" }
+title_warn  = { fg = "#{{#base13-hex}}{{base13-hex}}{{/base13-hex}}{{^base13-hex}}{{primary-hex}}{{/base13-hex}}" }
+title_error = { fg = "#{{#base12-hex}}{{base12-hex}}{{/base12-hex}}{{^base12-hex}}{{base08-hex}}{{/base12-hex}}" }
 
 # : ]]]
 
@@ -110,7 +112,7 @@ title_error = { fg = "#{{base08-hex}}" }
 
 [pick]
 border = { fg = "#{{primary-hex}}" }
-active = { fg = "#{{base0B-hex}}", bold = true }
+active = { fg = "#{{#base14-hex}}{{base14-hex}}{{/base14-hex}}{{^base14-hex}}{{base0B-hex}}{{/base14-hex}}", bold = true }
 inactive = {}
 
 # : ]]]
@@ -159,16 +161,16 @@ footer = { fg = "#{{base00-hex}}", bg = "#{{secondary-hex}}" }
 
 rules = [
     # Images
-    { mime = "image/*", fg = "#94e2d5" },
+    { mime = "image/*", fg = "#{{#base15-hex}}{{base15-hex}}{{/base15-hex}}{{^base15-hex}}94e2d5{{/base15-hex}}" },
 
     # Media
-    { mime = "{audio,video}/*", fg = "#f9e2af" },
+    { mime = "{audio,video}/*", fg = "#{{#base13-hex}}{{base13-hex}}{{/base13-hex}}{{^base13-hex}}f9e2af{{/base13-hex}}" },
 
     # Archives
-    { mime = "application/{zip,rar,7z*,tar,gzip,xz,zstd,bzip*,lzma,compress,archive,cpio,arj,xar,ms-cab*}", fg = "#f5c2e7" },
+    { mime = "application/{zip,rar,7z*,tar,gzip,xz,zstd,bzip*,lzma,compress,archive,cpio,arj,xar,ms-cab*}", fg = "#{{#base17-hex}}{{base17-hex}}{{/base17-hex}}{{^base17-hex}}f5c2e7{{/base17-hex}}" },
 
     # Documents
-    { mime = "application/{pdf,doc,rtf}", fg = "#a6e3a1" },
+    { mime = "application/{pdf,doc,rtf}", fg = "#{{#base14-hex}}{{base14-hex}}{{/base14-hex}}{{^base14-hex}}a6e3a1{{/base14-hex}}" },
 
     # Special files
     { url = "*", is = "orphan", bg = "#{{base08-hex}}" },

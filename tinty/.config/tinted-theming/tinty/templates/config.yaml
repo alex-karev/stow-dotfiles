@@ -1,73 +1,69 @@
-# Generate app files from the same selected Base16 palette.
+# Generate app files from the selected palette, subject to supported-systems.
 pi:
   filename: "themes/pi/{{ scheme-system }}-{{ scheme-slug }}.json"
-  supported-systems: [base16]
+  supported-systems: [base16, base24]
 
 gowall:
   filename: "themes/gowall/{{ scheme-system }}-{{ scheme-slug }}.yml"
-  supported-systems: [base16]
+  supported-systems: [base16, base24]
 
 gtk:
   filename: "themes/gtk/{{ scheme-system }}-{{ scheme-slug }}.css"
-  supported-systems: [base16]
+  supported-systems: [base16, base24]
 
 qtct:
   filename: "themes/qtct/{{ scheme-system }}-{{ scheme-slug }}.conf"
-  supported-systems: [base16]
+  supported-systems: [base16, base24]
 
 kvantum:
   filename: "themes/kvantum/{{ scheme-system }}-{{ scheme-slug }}.kvconfig"
-  supported-systems: [base16]
+  supported-systems: [base16, base24]
 
 kvantum-svg:
   filename: "themes/kvantum-svg/{{ scheme-system }}-{{ scheme-slug }}.svg"
-  supported-systems: [base16]
+  supported-systems: [base16, base24]
 
 hyprland:
   filename: "themes/hyprland/{{ scheme-system }}-{{ scheme-slug }}.lua"
-  supported-systems: [base16]
+  supported-systems: [base16, base24]
 
 kitty:
   filename: "themes/kitty/{{ scheme-system }}-{{ scheme-slug }}.conf"
-  supported-systems: [base16]
+  supported-systems: [base16, base24]
 
 neovim:
   filename: "themes/neovim/{{ scheme-system }}-{{ scheme-slug }}.lua"
-  supported-systems: [base16]
+  supported-systems: [base16, base24]
 
 yazi:
   filename: "themes/yazi/{{ scheme-system }}-{{ scheme-slug }}.toml"
-  supported-systems: [base16]
+  supported-systems: [base16, base24]
 
 noctalia:
   filename: "themes/noctalia/{{ scheme-system }}-{{ scheme-slug }}.json"
-  supported-systems: [base16]
+  supported-systems: [base16, base24]
 
 foot:
   filename: "themes/foot/{{ scheme-system }}-{{ scheme-slug }}.ini"
-  supported-systems: [base16]
+  supported-systems: [base16, base24]
 
 btop:
   filename: "themes/btop/{{ scheme-system }}-{{ scheme-slug }}.theme"
-  supported-systems: [base16]
+  supported-systems: [base16, base24]
 
 terminal-sequences:
   filename: "themes/terminal-sequences/{{ scheme-system }}-{{ scheme-slug }}.txt"
-  supported-systems: [base16]
-
-clin:
-  filename: "themes/clin/{{ scheme-system }}-{{ scheme-slug }}.toml"
-  supported-systems: [base16]
+  supported-systems: [base16, base24]
 
 tmux:
   filename: "themes/tmux/{{ scheme-system }}-{{ scheme-slug }}.conf"
-  supported-systems: [base16]
+  supported-systems: [base16, base24]
 
 zen-userchrome:
   filename: "themes/zen-userchrome/{{ scheme-system }}-{{ scheme-slug }}.css"
-  supported-systems: [base16]
+  supported-systems: [base16, base24]
 
 zen-usercontent:
   filename: "themes/zen-usercontent/{{ scheme-system }}-{{ scheme-slug }}.css"
-  supported-systems: [base16]
+  supported-systems: [base16, base24]
 
