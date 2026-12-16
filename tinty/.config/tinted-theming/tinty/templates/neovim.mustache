@@ -77,4 +77,35 @@ vim.api.nvim_set_hl(0, "@comment", { link = "Comment" })
 vim.api.nvim_set_hl(0, "TSComment", { link = "Comment" })
 vim.api.nvim_set_hl(0, "@comment.documentation", { link = "Comment" })
 vim.api.nvim_set_hl(0, "@lsp.type.comment", { link = "Comment" })
+-- Shared UI accents affect borders only, leaving the syntax palette untouched.
+local function accent_borders(groups, color)
+	for _, group in ipairs(groups) do
+		local highlight = vim.api.nvim_get_hl(0, { name = group, link = false })
+		highlight.fg = color
+		vim.api.nvim_set_hl(0, group, highlight)
+	end
+end
+
+accent_borders({
+	"FloatBorder",
+	"WinSeparator",
+	"TelescopeBorder",
+	"TelescopeResultsBorder",
+	"TelescopePreviewBorder",
+	"NoicePopupBorder",
+	"NoicePopupmenuBorder",
+	"NoiceSplitBorder",
+	"NotifyDEBUGBorder",
+	"NotifyERRORBorder",
+	"NotifyINFOBorder",
+	"NotifyTRACEBorder",
+	"NotifyWARNBorder",
+}, "#{{primary-hex}}")
+accent_borders({
+	"TelescopePromptBorder",
+	"NoiceCmdlinePopupBorder",
+	"NoiceCmdlinePopupBorderSearch",
+	"NoiceConfirmBorder",
+}, "#{{secondary-hex}}")
+
 vim.g.colors_name = "tinty"
