@@ -11,6 +11,10 @@ gtk:
   filename: "themes/gtk/{{ scheme-system }}-{{ scheme-slug }}.css"
   supported-systems: [base16, base24]
 
+fcitx5:
+  filename: "themes/fcitx5/{{ scheme-system }}-{{ scheme-slug }}.conf"
+  supported-systems: [base16, base24]
+
 qtct:
   filename: "themes/qtct/{{ scheme-system }}-{{ scheme-slug }}.conf"
   supported-systems: [base16, base24]

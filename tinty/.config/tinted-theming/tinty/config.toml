@@ -30,6 +30,14 @@ write-to-file = ["~/.config/gtk-4.0/gtk.css"]
 hook = 'bash "$HOME/.config/tinted-theming/tinty/scripts/gtk-themes-reload.sh"'
 
 [[items]]
+name = "fcitx5"
+path = "~/.config/tinted-theming/tinty"
+themes-dir = "themes/fcitx5"
+supported-systems = ["base16", "base24"]
+write-to-file = ["~/.local/share/fcitx5/themes/tinty/theme.conf"]
+hook = 'bash "$HOME/.config/tinted-theming/tinty/scripts/fcitx5-reload.sh"'
+
+[[items]]
 name = "qt5ct"
 path = "~/.config/tinted-theming/tinty"
 themes-dir = "themes/qtct"
