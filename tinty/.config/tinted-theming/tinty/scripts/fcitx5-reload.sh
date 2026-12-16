@@ -39,5 +39,14 @@ config.write_text(content)
 PY
 
 if command -v fcitx5-remote >/dev/null 2>&1 && fcitx5-remote --check >/dev/null 2>&1; then
-    fcitx5-remote -r
+    # ReloadConfig does not refresh cached Classic UI theme assets.
+    # Use the controller's Restart action, matching the tray menu.
+    if command -v gdbus >/dev/null 2>&1; then
+        gdbus call --session \
+            --dest org.fcitx.Fcitx5 \
+            --object-path /controller \
+            --method org.fcitx.Fcitx.Controller1.Restart >/dev/null
+    else
+        fcitx5 --replace -d >/dev/null 2>&1
+    fi
 fi
