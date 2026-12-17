@@ -5,14 +5,14 @@ set -euo pipefail
 case "${TINTY_SCHEME_VARIANT:-}" in
     dark)
         theme=adw-gtk3-dark
-        icons=Papirus-Dark
+        icons=Papirus-Tinty-Dark
         preference=prefer-dark
         opposite=prefer-light
         ;;
     light)
         # adw-gtk3-light does not exist: the unsuffixed theme is light.
         theme=adw-gtk3
-        icons=Papirus-Light
+        icons=Papirus-Tinty-Light
         preference=prefer-light
         opposite=prefer-dark
         ;;
@@ -28,6 +28,15 @@ python3 "$script_dir/desktop-settings.py" "$TINTY_SCHEME_VARIANT"
 # Both GTK CSS files have now been written. Refresh even within the same variant.
 gsettings set org.gnome.desktop.interface gtk-theme ""
 gsettings set org.gnome.desktop.interface gtk-theme "$theme"
+# Force GTK to discard same-name icons after the overlay was regenerated.
+gsettings set org.gnome.desktop.interface icon-theme ""
 gsettings set org.gnome.desktop.interface icon-theme "$icons"
 gsettings set org.gnome.desktop.interface color-scheme "$opposite"
 gsettings set org.gnome.desktop.interface color-scheme "$preference"
+
+# Qtct watches these configs; notify it even if the theme name did not change.
+config_dir=${XDG_CONFIG_HOME:-"$HOME/.config"}
+for version in 5 6; do
+    file="$config_dir/qt${version}ct/qt${version}ct.conf"
+    [[ ! -f "$file" ]] || touch -- "$file"
+done

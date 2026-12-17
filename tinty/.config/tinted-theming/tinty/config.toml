@@ -27,7 +27,7 @@ path = "~/.config/tinted-theming/tinty"
 themes-dir = "themes/gtk"
 supported-systems = ["base16", "base24"]
 write-to-file = ["~/.config/gtk-4.0/gtk.css"]
-hook = 'bash "$HOME/.config/tinted-theming/tinty/scripts/gtk-themes-reload.sh"'
+# The independent desktop-appearance item refreshes GTK and Qt settings later.
 
 [[items]]
 name = "fcitx5"
@@ -164,6 +164,23 @@ path = "~/.config/tinted-theming/tinty"
 themes-dir = "themes/pi"
 supported-systems = ["base16", "base24"]
 write-to-file = ["~/.pi/agent/themes/tinty.json"]
+
+# Regenerate accent-colored folders before the final wallpaper batch.
+[[items]]
+name = "papirus"
+path = "~/.config/tinted-theming/tinty"
+themes-dir = "themes/papirus"
+supported-systems = ["base16", "base24"]
+write-to-file = ["~/.cache/tinty-papirus/palette.json"]
+hook = 'python3 "$HOME/.config/tinted-theming/tinty/scripts/papirus-icons.py" "$HOME/.cache/tinty-papirus/palette.json"'
+
+# Keep appearance refresh independent of icon generation success.
+[[items]]
+name = "desktop-appearance"
+path = "~/.config/tinted-theming/tinty"
+themes-dir = "themes/gtk"
+supported-systems = ["base16", "base24"]
+hook = 'bash "$HOME/.config/tinted-theming/tinty/scripts/gtk-themes-reload.sh"'
 
 # Run after app hooks so recoloring does not delay their theme reloads.
 [[items]]

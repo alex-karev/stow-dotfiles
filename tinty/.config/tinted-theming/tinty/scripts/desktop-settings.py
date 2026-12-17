@@ -52,7 +52,7 @@ def main() -> None:
         raise SystemExit("Expected light or dark")
     root = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config")
     theme = "adw-gtk3-dark" if variant == "dark" else "adw-gtk3"
-    icons = "Papirus-Dark" if variant == "dark" else "Papirus-Light"
+    icons = "Papirus-Tinty-Dark" if variant == "dark" else "Papirus-Tinty-Light"
     for version in (3, 4):
         update_ini(root / f"gtk-{version}.0/settings.ini", "Settings", {
             "gtk-theme-name": theme,

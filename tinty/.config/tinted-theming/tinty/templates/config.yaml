@@ -3,6 +3,10 @@ pi:
   filename: "themes/pi/{{ scheme-system }}-{{ scheme-slug }}.json"
   supported-systems: [base16, base24]
 
+papirus:
+  filename: "themes/papirus/{{ scheme-system }}-{{ scheme-slug }}.json"
+  supported-systems: [base16, base24]
+
 gowall:
   filename: "themes/gowall/{{ scheme-system }}-{{ scheme-slug }}.yml"
   supported-systems: [base16, base24]
