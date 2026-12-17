@@ -1,64 +1,315 @@
-#!/usr/bin/env bash
-set -euo pipefail
+#!/usr/bin/env python3
+"""Open the Tinty gallery with shared accent controls. Python 3.11+."""
 
-# Open the interactive Tinty gallery in a standalone browser window.
-for dependency in tinty chromium curl; do
-    if ! command -v "$dependency" >/dev/null 2>&1; then
-        printf 'tinted-gallery: missing command: %s\n' "$dependency" >&2
-        exit 1
-    fi
-done
+import fcntl
+import html
+import json
+import os
+from pathlib import Path
+import re
+import secrets
+import shutil
+import signal
+import subprocess
+import sys
+import tempfile
+import threading
+import time
+import tomllib
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from urllib.error import URLError
+from urllib.request import urlopen
 
-url="http://127.0.0.1:8787"
-tmp=$(mktemp -d)
-gallery_pid=""
-browser_pid=""
+ROOT = Path(__file__).resolve().parent.parent
+ACCENTS = ROOT / "accents.toml"
+OPTIONS = ["red", "orange", "yellow", "green", "cyan", "blue", "purple", "magenta", "brown"]
+OPTIONS += [f"base0{i:X}" for i in range(16)]
 
-# Stop only our processes before removing their temporary files.
-cleanup() {
-    if [[ -n "$browser_pid" ]]; then
-        kill "$browser_pid" 2>/dev/null || true
-        wait "$browser_pid" 2>/dev/null || true
-    fi
-    if [[ -n "$gallery_pid" ]]; then
-        kill "$gallery_pid" 2>/dev/null || true
-        wait "$gallery_pid" 2>/dev/null || true
-    fi
-    rm -rf -- "$tmp"
+PAGE = """<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tinty gallery</title>
+<style>
+  :root { color-scheme: dark; font: 14px system-ui, sans-serif; }
+  body { margin: 0; height: 100dvh; display: flex; flex-direction: column; }
+  iframe { flex: 1; min-height: 0; width: 100%; border: 0; background: #181818; }
+  footer { padding: 12px; display: flex; gap: 14px; align-items: center;
+           flex-wrap: wrap; background: #222; border-top: 1px solid #444; }
+  select, button { padding: 6px 10px; font: inherit; }
+  #status { white-space: pre-wrap; overflow: auto; max-height: 100px; }
+  #build { margin-left: auto; }
+</style>
+<iframe src="__GALLERY__" title="Tinty gallery"></iframe>
+<footer>
+  <label>Primary <select id="primary">__PRIMARY__</select></label>
+  <label>Secondary <select id="secondary">__SECONDARY__</select></label>
+  <span id="status" role="status">Ready</span>
+  <button id="build">Build</button>
+</footer>
+<script>
+const primary = document.querySelector('#primary');
+const secondary = document.querySelector('#secondary');
+const build = document.querySelector('#build');
+const status = document.querySelector('#status');
+// Chromium can keep its process alive after the app window closes.
+setInterval(() => fetch('/heartbeat', {
+  method: 'POST', headers: {'X-Gallery-Token': '__TOKEN__'}
+}).catch(() => {}), 1000);
+async function submit(path) {
+  primary.disabled = secondary.disabled = build.disabled = true;
+  status.textContent = path === '/build' ? 'Building and re-applying…' : 'Saving…';
+  try {
+    const response = await fetch(path, {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json', 'X-Gallery-Token': '__TOKEN__'},
+      body: JSON.stringify({primary: primary.value, secondary: secondary.value})
+    });
+    const result = await response.json();
+    status.textContent = result.message;
+    status.title = result.output || '';
+  } catch (error) {
+    status.textContent = 'Request failed: ' + error.message;
+  } finally {
+    primary.disabled = secondary.disabled = build.disabled = false;
+  }
 }
-trap cleanup EXIT
-trap 'exit 130' INT TERM
+primary.onchange = secondary.onchange = () => submit('/accents');
+build.onclick = () => submit('/build');
+</script>
+</html>
+"""
 
-# Refuse to connect to an unrelated server or another gallery instance.
-if curl --silent --fail --max-time 1 "$url" >/dev/null; then
-    printf 'tinted-gallery: port 8787 is already in use\n' >&2
-    exit 1
-fi
 
-tinty gallery --no-open --port 8787 >"$tmp/gallery.log" 2>&1 &
-gallery_pid=$!
-for ((i = 0; i < 120; i++)); do
-    if ! kill -0 "$gallery_pid" 2>/dev/null; then
-        tail -n 30 "$tmp/gallery.log" >&2
-        exit 1
-    fi
-    if curl --silent --fail --max-time 1 "$url" >/dev/null; then
-        break
-    fi
-    sleep 0.1
-done
-curl --silent --fail --max-time 1 "$url" >/dev/null
+def load_accents():
+    if not ACCENTS.exists():
+        return {"primary": "blue", "secondary": "purple"}
+    accents = tomllib.loads(ACCENTS.read_text())
+    # Accept the same case-insensitive names and slot digits as build.sh.
+    normalized = {option.lower(): option for option in OPTIONS}
+    try:
+        return {key: normalized[accents[key].lower()] for key in ("primary", "secondary")}
+    except (KeyError, AttributeError) as error:
+        raise ValueError(f"Invalid accents in {ACCENTS}") from error
 
-# Chromium app-mode classes include the profile directory, not --class.
-chromium \
-    --user-data-dir="$tmp/browser" \
-    --profile-directory=tinty-gallery \
-    --window-size=1100,750 \
-    --no-first-run \
-    --disable-background-mode \
-    --app="$url" >"$tmp/browser.log" 2>&1 &
-browser_pid=$!
-if ! wait "$browser_pid"; then
-    tail -n 30 "$tmp/browser.log" >&2
-    exit 1
-fi
+
+def build_worker():
+    """Finish independently of the window, web server, and launching terminal."""
+    cache = Path(os.environ.get("XDG_CACHE_HOME", Path.home() / ".cache"))
+    cache.mkdir(parents=True, exist_ok=True)
+    with (cache / "tinted-gallery-build.lock").open("w") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        subprocess.run(["tinty-build"], check=True)
+        # Read after building so a scheme selected during the build stays active.
+        scheme = subprocess.check_output(["tinty", "current"], text=True).strip()
+        if not scheme:
+            raise RuntimeError("Tinty returned no current scheme")
+        subprocess.run(["tinty", "apply", scheme], check=True)
+
+
+def stop_process(process):
+    if process is not None:
+        # Each child owns a process group, including any build subprocesses.
+        try:
+            os.killpg(process.pid, signal.SIGTERM)
+        except ProcessLookupError:
+            pass
+        try:
+            process.wait(timeout=3)
+        except subprocess.TimeoutExpired:
+            os.killpg(process.pid, signal.SIGKILL)
+            process.wait()
+
+
+class GalleryServer(ThreadingHTTPServer):
+    def __init__(self, gallery_url):
+        super().__init__(("127.0.0.1", 0), Handler)
+        self.gallery_url = gallery_url
+        self.token = secrets.token_hex(24)
+        self.build_lock = threading.Lock()
+        self.last_heartbeat = time.monotonic()
+        self.page_loaded = False
+        self.closing = False
+
+
+class Handler(BaseHTTPRequestHandler):
+    def log_message(self, *_args):
+        pass
+
+    def reply(self, status, content, content_type="application/json"):
+        if content_type == "application/json":
+            content = json.dumps(content)
+        body = content.encode()
+        self.send_response(status)
+        self.send_header("Content-Type", content_type + "; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        try:
+            self.wfile.write(body)
+        except (BrokenPipeError, ConnectionResetError):
+            pass  # The detached build may finish after the page closes.
+
+    def do_GET(self):
+        if self.path != "/":
+            self.reply(404, {"message": "Not found"})
+            return
+        accents = load_accents()
+        page = PAGE.replace("__GALLERY__", self.server.gallery_url).replace("__TOKEN__", self.server.token)
+        for key, selected in accents.items():
+            options = "".join(
+                f'<option value="{option}"{" selected" if option == selected else ""}>'
+                f'{html.escape(option)}</option>' for option in OPTIONS
+            )
+            page = page.replace(f"__{key.upper()}__", options)
+        self.reply(200, page, "text/html")
+
+    def do_POST(self):
+        if self.headers.get("X-Gallery-Token") != self.server.token:
+            self.reply(403, {"message": "Forbidden"})
+            return
+        if self.path == "/heartbeat":
+            self.server.page_loaded = True
+            self.server.last_heartbeat = time.monotonic()
+            self.reply(200, {"message": "OK"})
+            return
+        if self.path not in ("/accents", "/build"):
+            self.reply(404, {"message": "Not found"})
+            return
+        if not self.server.build_lock.acquire(blocking=False):
+            self.reply(409, {"message": "Build already running"})
+            return
+        try:
+            if self.server.closing:
+                self.reply(503, {"message": "Gallery is closing"})
+                return
+            length = int(self.headers.get("Content-Length", "0"))
+            if not 0 < length <= 1024:
+                raise ValueError("Invalid request size")
+            accents = json.loads(self.rfile.read(length))
+            if not isinstance(accents, dict) or set(accents) != {"primary", "secondary"}:
+                raise ValueError("Expected primary and secondary accents")
+            if any(value not in OPTIONS for value in accents.values()):
+                raise ValueError("Invalid accent selection")
+            # Atomic replacement prevents a build from reading half-written TOML.
+            with tempfile.NamedTemporaryFile(mode="w", dir=ROOT, delete=False) as file:
+                temporary = Path(file.name)
+                file.write('# Shared UI accents. Managed by tinted-gallery.py.\n')
+                for key in ("primary", "secondary"):
+                    file.write(f'{key} = "{accents[key]}"\n')
+            try:
+                temporary.replace(ACCENTS)
+            finally:
+                temporary.unlink(missing_ok=True)
+            if self.path == "/accents":
+                self.reply(200, {"message": "Accents saved"})
+                return
+            cache = Path(os.environ.get("XDG_CACHE_HOME", Path.home() / ".cache"))
+            cache.mkdir(parents=True, exist_ok=True)
+            # No pipes or temporary browser files: the worker survives our exit.
+            with tempfile.NamedTemporaryFile(
+                mode="w+", dir=cache, prefix="tinted-gallery-build-", suffix=".log",
+                delete=False,
+            ) as log:
+                process = subprocess.Popen(
+                    [sys.executable, str(Path(__file__).resolve()), "--build-worker"],
+                    stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT,
+                    start_new_session=True, close_fds=True,
+                )
+                print(f"Build PID {process.pid}; log: {log.name}", flush=True)
+                success = process.wait() == 0
+                log.seek(0)
+                output = log.read()
+            self.reply(200 if success else 500, {
+                "message": "Build complete; current theme re-applied" if success
+                else "Build/re-apply failed:\n" + output[-4000:],
+                "output": output,
+            })
+        except (ValueError, OSError) as error:
+            self.reply(400 if isinstance(error, ValueError) else 500, {"message": str(error)})
+        finally:
+            self.server.build_lock.release()
+
+
+def main():
+    # Compositor shortcuts do not inherit the interactive shell's PATH.
+    local_bin = str(Path.home() / ".local/bin")
+    os.environ["PATH"] = os.pathsep.join((local_bin, os.environ.get("PATH", os.defpath)))
+    for command in ("tinty", "chromium", "tinty-build"):
+        if not shutil.which(command):
+            raise RuntimeError(f"Missing command: {command}")
+    load_accents()
+    gallery = browser = server = None
+    with tempfile.TemporaryDirectory(prefix="tinted-gallery-") as directory:
+        with open(Path(directory) / "gallery.log", "w+") as gallery_log, \
+                open(Path(directory) / "browser.log", "w+") as browser_log:
+            try:
+                gallery = subprocess.Popen(
+                    ["tinty", "gallery", "--no-open"],
+                    stdout=gallery_log, stderr=subprocess.STDOUT, start_new_session=True,
+                )
+                deadline = time.monotonic() + 30
+                while True:
+                    if gallery.poll() is not None or time.monotonic() >= deadline:
+                        gallery_log.seek(0)
+                        raise RuntimeError("Gallery failed to start:\n" + gallery_log.read()[-4000:])
+                    # Tinty binds an available port and prints its selected URL.
+                    gallery_log.seek(0)
+                    match = re.search(r"http://127\.0\.0\.1:\d+/", gallery_log.read())
+                    if match:
+                        gallery_url = match.group(0)
+                        try:
+                            with urlopen(gallery_url, timeout=0.5):
+                                break
+                        except (URLError, TimeoutError):
+                            pass
+                    time.sleep(0.1)
+                server = GalleryServer(gallery_url)
+                threading.Thread(target=server.serve_forever, daemon=True).start()
+                url = f"http://127.0.0.1:{server.server_port}"
+                print(f"Gallery wrapper listening on port {server.server_port}: {url}", flush=True)
+                browser = subprocess.Popen([
+                    "chromium", f"--user-data-dir={directory}/browser",
+                    "--profile-directory=tinty-gallery", "--window-size=1100,800",
+                    "--no-first-run", "--disable-background-mode",
+                    "--disable-background-timer-throttling", f"--app={url}",
+                ], stdout=browser_log, stderr=subprocess.STDOUT, start_new_session=True)
+                # Heartbeats detect a closed window even if Chromium keeps running.
+                # Allow extra time for Chromium's first page load.
+                startup_deadline = time.monotonic() + 30
+                while browser.poll() is None:
+                    if ((server.page_loaded or time.monotonic() > startup_deadline)
+                            and time.monotonic() - server.last_heartbeat > 5):
+                        break
+                    if gallery.poll() is not None:
+                        raise RuntimeError("Tinty gallery stopped unexpectedly")
+                    time.sleep(0.2)
+                if browser.returncode not in (None, 0):
+                    browser_log.seek(0)
+                    raise RuntimeError("Chromium failed:\n" + browser_log.read()[-4000:])
+            finally:
+                if server:
+                    server.closing = True
+                    server.shutdown()
+                    # Request threads are daemons; detached workers keep running.
+                    server.server_close()
+                stop_process(browser)
+                stop_process(gallery)
+
+
+if __name__ == "__main__":
+    if sys.argv[1:] == ["--build-worker"]:
+        try:
+            build_worker()
+        except (OSError, RuntimeError, subprocess.CalledProcessError) as error:
+            print(f"Build/re-apply failed: {error}", file=sys.stderr)
+            sys.exit(1)
+        sys.exit(0)
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))
+    try:
+        main()
+    except KeyboardInterrupt:
+        sys.exit(130)
+    except (OSError, ValueError, RuntimeError) as error:
+        print(f"tinted-gallery: {error}", file=sys.stderr)
+        sys.exit(1)

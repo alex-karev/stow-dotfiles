@@ -105,6 +105,14 @@ write-to-file = ["~/.config/noctalia/palettes/tinty.json"]
 hook = "noctalia msg config-reload"
 
 [[items]]
+name = "noctalia-gowall"
+path = "~/.config/tinted-theming/tinty"
+themes-dir = "themes/gowall"
+supported-systems = ["base16", "base24"]
+write-to-file = ["~/.config/gowall/config.yml"]
+hook = 'bash "$HOME/.config/tinted-theming/tinty/scripts/noctalia-gowall.sh"'
+
+[[items]]
 name = "foot"
 path = "~/.config/tinted-theming/tinty"
 themes-dir = "themes/foot"
