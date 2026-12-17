@@ -33,8 +33,18 @@ fi
 mkdir -p "$(dirname -- "$wallpaper")"
 exec 9> "$HOME/.cache/tinty-wallpapers.lock"
 flock 9
+stage_dir=$(mktemp -d "$HOME/.cache/.tinty-wallpaper-current.XXXXXX")
+cleanup() {
+    rm -rf -- "$stage_dir" "$output_dir/ocr" "$output_dir/cluts"
+    rmdir --ignore-fail-on-non-empty -- "$output_dir/gifs" 2>/dev/null || true
+}
+trap cleanup EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+staged="$stage_dir/${wallpaper##*/}"
 gowall convert "$original" --theme tinty \
-    --output "$wallpaper" --preview false --yes
+    --output "$staged" --preview false --yes
+mv -f -- "$staged" "$wallpaper"
 
 # A new path bypasses Noctalia's unchanged-path check and texture cache.
 checksum=$(sha256sum < "$wallpaper")

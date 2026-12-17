@@ -17,7 +17,7 @@ import threading
 import time
 import tomllib
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from urllib.error import URLError
+from urllib.error import HTTPError, URLError
 from urllib.request import urlopen
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -93,15 +93,16 @@ def load_accents():
         raise ValueError(f"Invalid accents in {ACCENTS}") from error
 
 
-def build_worker():
-    """Finish independently of the window, web server, and launching terminal."""
+def build_worker(scheme=None):
+    """Build or apply independently of the window and launching terminal."""
     cache = Path(os.environ.get("XDG_CACHE_HOME", Path.home() / ".cache"))
     cache.mkdir(parents=True, exist_ok=True)
     with (cache / "tinted-gallery-build.lock").open("w") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
-        subprocess.run(["tinty-build"], check=True)
-        # Read after building so a scheme selected during the build stays active.
-        scheme = subprocess.check_output(["tinty", "current"], text=True).strip()
+        if scheme is None:
+            subprocess.run(["tinty-build"], check=True)
+            # Read after building so the current scheme stays active.
+            scheme = subprocess.check_output(["tinty", "current"], text=True).strip()
         if not scheme:
             raise RuntimeError("Tinty returned no current scheme")
         subprocess.run(["tinty", "apply", scheme], check=True)
@@ -137,11 +138,11 @@ class Handler(BaseHTTPRequestHandler):
         pass
 
     def reply(self, status, content, content_type="application/json"):
-        if content_type == "application/json":
+        if content_type == "application/json" and not isinstance(content, bytes):
             content = json.dumps(content)
-        body = content.encode()
+        body = content if isinstance(content, bytes) else content.encode()
         self.send_response(status)
-        self.send_header("Content-Type", content_type + "; charset=utf-8")
+        self.send_header("Content-Type", content_type)
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-store")
         self.end_headers()
@@ -151,11 +152,39 @@ class Handler(BaseHTTPRequestHandler):
             pass  # The detached build may finish after the page closes.
 
     def do_GET(self):
+        if self.path.startswith("/gallery/"):
+            # Same-origin proxy lets us detach Apply instead of letting the
+            # gallery server run hooks inside the process group we stop on exit.
+            upstream = self.server.gallery_url.rstrip("/") + self.path[len("/gallery"):]
+            try:
+                with urlopen(upstream, timeout=10) as response:
+                    body = response.read()
+                    content_type = response.headers.get("Content-Type", "application/octet-stream")
+                if self.path in ("/gallery/", "/gallery/index.html"):
+                    shim = """<script>
+const originalFetch = window.fetch.bind(window);
+window.fetch = (input, init = {}) => {
+  if (typeof input === 'string' &&
+      new URL(input, location.href).pathname === '/gallery/api/apply') {
+    const headers = new Headers(init.headers);
+    headers.set('X-Gallery-Token', '__TOKEN__');
+    init = {...init, headers};
+  }
+  return originalFetch(input, init);
+};
+</script>""".replace("__TOKEN__", self.server.token)
+                    body = body.replace(b"<head>", b"<head>" + shim.encode(), 1)
+                self.reply(200, body, content_type)
+            except HTTPError as error:
+                self.reply(error.code, {"message": "Gallery asset not found"})
+            except (URLError, TimeoutError) as error:
+                self.reply(502, {"message": str(error)})
+            return
         if self.path != "/":
             self.reply(404, {"message": "Not found"})
             return
         accents = load_accents()
-        page = PAGE.replace("__GALLERY__", self.server.gallery_url).replace("__TOKEN__", self.server.token)
+        page = PAGE.replace("__GALLERY__", "/gallery/").replace("__TOKEN__", self.server.token)
         for key, selected in accents.items():
             options = "".join(
                 f'<option value="{option}"{" selected" if option == selected else ""}>'
@@ -172,6 +201,25 @@ class Handler(BaseHTTPRequestHandler):
             self.server.page_loaded = True
             self.server.last_heartbeat = time.monotonic()
             self.reply(200, {"message": "OK"})
+            return
+        if self.path == "/gallery/api/apply":
+            try:
+                if self.server.closing:
+                    raise ValueError("Gallery is closing")
+                length = int(self.headers.get("Content-Length", "0"))
+                if not 0 < length <= 1024:
+                    raise ValueError("Invalid request size")
+                payload = json.loads(self.rfile.read(length))
+                scheme = payload.get("scheme") if isinstance(payload, dict) else None
+                if not isinstance(scheme, str) or not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_-]{0,199}", scheme):
+                    raise ValueError("Invalid scheme name")
+                success, output = self.run_worker("--apply-worker", scheme)
+                self.reply(200 if success else 500, {
+                    "ok": success, "scheme": scheme,
+                    "error": "" if success else output[-4000:],
+                })
+            except (ValueError, OSError) as error:
+                self.reply(400, {"ok": False, "error": str(error)})
             return
         if self.path not in ("/accents", "/build"):
             self.reply(404, {"message": "Not found"})
@@ -204,22 +252,7 @@ class Handler(BaseHTTPRequestHandler):
             if self.path == "/accents":
                 self.reply(200, {"message": "Accents saved"})
                 return
-            cache = Path(os.environ.get("XDG_CACHE_HOME", Path.home() / ".cache"))
-            cache.mkdir(parents=True, exist_ok=True)
-            # No pipes or temporary browser files: the worker survives our exit.
-            with tempfile.NamedTemporaryFile(
-                mode="w+", dir=cache, prefix="tinted-gallery-build-", suffix=".log",
-                delete=False,
-            ) as log:
-                process = subprocess.Popen(
-                    [sys.executable, str(Path(__file__).resolve()), "--build-worker"],
-                    stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT,
-                    start_new_session=True, close_fds=True,
-                )
-                print(f"Build PID {process.pid}; log: {log.name}", flush=True)
-                success = process.wait() == 0
-                log.seek(0)
-                output = log.read()
+            success, output = self.run_worker("--build-worker")
             self.reply(200 if success else 500, {
                 "message": "Build complete; current theme re-applied" if success
                 else "Build/re-apply failed:\n" + output[-4000:],
@@ -229,6 +262,24 @@ class Handler(BaseHTTPRequestHandler):
             self.reply(400 if isinstance(error, ValueError) else 500, {"message": str(error)})
         finally:
             self.server.build_lock.release()
+
+    def run_worker(self, *args):
+        cache = Path(os.environ.get("XDG_CACHE_HOME", Path.home() / ".cache"))
+        cache.mkdir(parents=True, exist_ok=True)
+        # Persistent log, no pipes, separate session: safe after wrapper exit.
+        with tempfile.NamedTemporaryFile(
+            mode="w+", dir=cache, prefix="tinted-gallery-build-", suffix=".log",
+            delete=False,
+        ) as log:
+            process = subprocess.Popen(
+                [sys.executable, str(Path(__file__).resolve()), *args],
+                stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT,
+                start_new_session=True, close_fds=True,
+            )
+            print(f"Worker PID {process.pid}; log: {log.name}", flush=True)
+            success = process.wait() == 0
+            log.seek(0)
+            return success, log.read()
 
 
 def main():
@@ -298,9 +349,9 @@ def main():
 
 
 if __name__ == "__main__":
-    if sys.argv[1:] == ["--build-worker"]:
+    if sys.argv[1:] == ["--build-worker"] or (len(sys.argv) == 3 and sys.argv[1] == "--apply-worker"):
         try:
-            build_worker()
+            build_worker(sys.argv[2] if sys.argv[1] == "--apply-worker" else None)
         except (OSError, RuntimeError, subprocess.CalledProcessError) as error:
             print(f"Build/re-apply failed: {error}", file=sys.stderr)
             sys.exit(1)

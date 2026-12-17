@@ -1,4 +1,5 @@
-# Managed by Tinty. Use all 16 or 24 palette colors for wallpaper recoloring.
+# Managed by Tinty. Keep all core colors and Base24 background shades.
+# Only dark palettes include Base24 bright accents (base12-base17).
 EnableImagePreviewing: false
 OutputFolder: ".cache/tinty-wallpapers"
 themes:
@@ -23,10 +24,12 @@ themes:
 {{#base12-hex}}
       - "#{{base10-hex}}"
       - "#{{base11-hex}}"
+{{^scheme-is-light-variant}}
       - "#{{base12-hex}}"
       - "#{{base13-hex}}"
       - "#{{base14-hex}}"
       - "#{{base15-hex}}"
       - "#{{base16-hex}}"
       - "#{{base17-hex}}"
+{{/scheme-is-light-variant}}
 {{/base12-hex}}

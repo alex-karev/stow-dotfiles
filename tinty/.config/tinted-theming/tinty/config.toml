@@ -19,7 +19,7 @@ path = "~/.config/tinted-theming/tinty"
 themes-dir = "themes/gtk"
 supported-systems = ["base16", "base24"]
 write-to-file = ["~/.config/gtk-3.0/gtk.css"]
-hook = 'gsettings set org.gnome.desktop.interface gtk-theme ""; gsettings set org.gnome.desktop.interface gtk-theme "adw-gtk3-$TINTY_SCHEME_VARIANT"'
+# GTK appearance refresh runs after both GTK stylesheets have been written.
 
 [[items]]
 name = "gtk4"

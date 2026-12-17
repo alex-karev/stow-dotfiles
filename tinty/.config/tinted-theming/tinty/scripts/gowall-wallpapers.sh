@@ -19,10 +19,26 @@ mkdir -p "$output_dir"
 exec 9> "$HOME/.cache/tinty-wallpapers.lock"
 flock 9
 
+# Never let a killed conversion leave half-written images in the visible cache.
+# Gowall interprets a dotted directory basename as an output extension.
+stage_dir=$(mktemp -d "$HOME/.cache/tinty-wallpapers-stage-XXXXXX")
+cleanup() {
+    rm -rf -- "$stage_dir" "$output_dir/ocr" "$output_dir/cluts"
+    rmdir --ignore-fail-on-non-empty -- "$output_dir/gifs" 2>/dev/null || true
+}
+trap cleanup EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+
 printf 'Tinty: recoloring wallpapers into %s\n' "$output_dir"
 gowall convert --dir "$source_dir" --theme tinty \
-    --output "$output_dir" --preview false --yes
+    --output "$stage_dir" --preview false --yes
 
-# Remove auxiliary directories, preserving gifs when nonempty.
-rm -rf -- "$output_dir/ocr" "$output_dir/cluts"
-rmdir --ignore-fail-on-non-empty -- "$output_dir/gifs" 2>/dev/null || true
+# Gowall can create auxiliary directories even with an explicit output path.
+rm -rf -- "$stage_dir/ocr" "$stage_dir/cluts"
+rmdir --ignore-fail-on-non-empty -- "$stage_dir/gifs" 2>/dev/null || true
+while IFS= read -r -d '' file; do
+    target="$output_dir/${file#"$stage_dir/"}"
+    mkdir -p -- "$(dirname -- "$target")"
+    mv -f -- "$file" "$target"
+done < <(find "$stage_dir" -type f -print0)

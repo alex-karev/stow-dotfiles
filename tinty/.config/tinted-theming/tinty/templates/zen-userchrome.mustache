@@ -2,7 +2,11 @@
 :root {
   --zen-primary-color: #{{primary-hex}} !important;
   --toolbarbutton-icon-fill: #{{primary-hex}} !important;
+  --toolbox-textcolor: #{{base05-hex}} !important;
+  --lwt-text-color: #{{base05-hex}} !important;
+  --tab-textcolor: #{{base05-hex}} !important;
   --toolbar-field-color: #{{base05-hex}} !important;
+  --toolbar-field-focus-color: #{{base05-hex}} !important;
   --tab-selected-textcolor: #{{primary-hex}} !important;
   --toolbar-color: #{{base05-hex}} !important;
   --arrowpanel-color: #{{base05-hex}} !important;
@@ -10,6 +14,24 @@
   --sidebar-text-color: #{{base05-hex}} !important;
   --zen-main-browser-background: #{{base00-hex}} !important;
   --zen-main-browser-background-toolbar: #{{base00-hex}} !important;
+}
+
+/* Zen sets color-scheme on these descendants, not only on :root.
+ * Keep light-dark() UI colors aligned with the generated backgrounds.
+ * Do not force a color scheme on website content documents. */
+:root,
+#browser,
+#navigator-toolbox,
+panel,
+menupopup,
+#urlbar {
+  color-scheme: {{scheme-variant}} !important;
+}
+
+#navigator-toolbox,
+zen-workspace {
+  --toolbox-textcolor: #{{base05-hex}} !important;
+  color: #{{base05-hex}} !important;
 }
 
 #zen-browser-background {
