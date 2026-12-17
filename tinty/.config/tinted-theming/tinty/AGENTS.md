@@ -1,0 +1,24 @@
+# Tinty agent notes
+
+## Layout and workflow
+- This directory is `tinty/.config/tinted-theming/tinty` in the `~/Dotfiles` Stow repo. User config lives at `~/.config/tinted-theming/tinty`.
+- `config.toml` defines app items, output paths, and hook order. `templates/config.yaml` registers Mustache templates. `themes/` contains generated outputs; edit templates, not generated files.
+- Support both Base16 and Base24. Preserve Base16 fallbacks for Base24-only slots.
+- Build with `tinty-build` (`scripts/build.sh`), not plain `tinty build`: it resolves `primary`/`secondary` aliases from `accents.toml`, builds in isolation, then replaces outputs. Defaults without accents.toml: blue/purple.
+- Accent values accept color names or `base00`–`base0F`. UI accents must not alter Neovim syntax colors.
+- Reapply with `tinty apply "$(tinty current)"`. This runs live desktop hooks, including Fcitx5 restart and wallpaper conversions; avoid full applies for unrelated tests.
+- Run `tinty install` after adding/renaming items. This registers local template symlinks, even when reusing another item's themes directory.
+- CLI links live in the package's `.local/bin`; restow with `stow --dir="$HOME/Dotfiles" --target="$HOME" --restow tinty`. Shell PATH needs `~/.local/bin`.
+
+## Scripts and integrations
+- `tinted-gallery`: executable Python 3.11+ stdlib launcher; starts Tinty gallery and a wrapper on dynamic loopback ports, opens Chromium. Bottom controls save accents and build/reapply. Detached workers survive window closure; logs go to `$XDG_CACHE_HOME` or `~/.cache`. Heartbeats handle Chromium lingering after window closure. Launcher adds `~/.local/bin` to its PATH for Hyprland shortcuts.
+- `noctalia-gowall.sh`: recolors only the active wallpaper from its original and reapplies through a checksum-based symlink to bypass texture caching. Its item follows `noctalia` and reuses `themes/gowall`.
+- `gowall-wallpapers.sh`: batch recolors `~/Pictures/Wallpapers` into `~/.cache/tinty-wallpapers`, without Noctalia calls. Keep this item late; both wallpaper scripts share a lock. Never recolor cached outputs as source images.
+- `fcitx5-reload.sh`: selects the generated Classic UI theme, preserves other settings, copies bundled icons, then uses D-Bus Restart. Config reload alone does not refresh theme assets.
+- `gtk-themes-reload.sh`: toggles the GNOME color preference to refresh GTK. `terminal-recolor.sh`: sends generated OSC colors to owned terminal devices.
+- Kvantum uses paired `.kvconfig`/SVG templates. Unchecked radio/checkbox indicators use primary accent with muted opacity. Keep SVG colors valid; do not append hex digits to resolved color placeholders.
+- Flatpak Qt apps need a runtime-matched Kvantum extension, `QT_STYLE_OVERRIDE=kvantum`, and read access to `xdg-config/Kvantum`.
+- Blender template/install-hook files may be work in progress; check registration before assuming they are active. Preserve unrelated user changes.
+
+## Checks
+Use `bash -n` for shell scripts, Python syntax checks, TOML/XML parsing, and mocked commands for hook tests. Tinty 0.35.0 continues after failed hooks, but missing template directories can abort apply. Missing GUI apps do not prevent template generation.
