@@ -1,5 +1,0 @@
-# Shared UI accents. Rebuild with scripts/build.sh after changing these values.
-# Use Base16 slots (base00-base0F) or color names:
-# red, orange, yellow, green, cyan, blue, purple (magenta), brown.
-primary = "orange"
-secondary = "yellow"
