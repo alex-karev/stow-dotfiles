@@ -69,12 +69,35 @@ tinty --config "$root/config.toml" build "$work" "$@"
 
 python3 - "$work/themes" "$root/themes" <<'PY'
 from pathlib import Path
+import json
 import os
+import re
 import sys
 
 source, target = map(Path, sys.argv[1:])
 if not source.is_dir():
     raise SystemExit("Tinty did not produce a themes directory")
+
+# Pi has no native color mixing. Resolve template-only background tints to hex
+# while outputs are still isolated, before replacing any installed themes.
+mixture = re.compile(r"tinty-mix\((#[0-9a-fA-F]{6}),(#[0-9a-fA-F]{6}),(\d{1,3})\)")
+for path in (source / "pi").glob("*.json"):
+    theme = json.loads(path.read_text())
+    for name, value in theme.get("vars", {}).items():
+        if not isinstance(value, str) or not value.startswith("tinty-mix("):
+            continue
+        match = mixture.fullmatch(value)
+        if not match or not 0 <= int(match[3]) <= 100:
+            raise SystemExit(f"Invalid Pi color mix in {path.name}: {value}")
+        background, accent, percent = match[1], match[2], int(match[3])
+        channels = []
+        for offset in (1, 3, 5):
+            a = int(background[offset:offset + 2], 16)
+            b = int(accent[offset:offset + 2], 16)
+            channels.append((a * (100 - percent) + b * percent + 50) // 100)
+        theme["vars"][name] = "#" + "".join(f"{channel:02x}" for channel in channels)
+    path.write_text(json.dumps(theme, indent=2) + "\n")
+
 for path in source.rglob("*"):
     if path.is_file():
         destination = target / path.relative_to(source)
