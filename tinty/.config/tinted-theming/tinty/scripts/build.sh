@@ -98,6 +98,46 @@ for path in (source / "pi").glob("*.json"):
         theme["vars"][name] = "#" + "".join(f"{channel:02x}" for channel in channels)
     path.write_text(json.dumps(theme, indent=2) + "\n")
 
+# Match the adaptive Comment highlight in templates/neovim.mustache exactly.
+def luminance(color):
+    result = 0
+    for offset, weight in zip((1, 3, 5), (0.2126, 0.7152, 0.0722)):
+        channel = int(color[offset:offset + 2], 16) / 255
+        channel = channel / 12.92 if channel <= 0.04045 else ((channel + 0.055) / 1.055) ** 2.4
+        result += channel * weight
+    return result
+
+
+def comment_color(match):
+    background, original, target = match.groups()
+    bg = luminance(background)
+
+    def contrast(color):
+        fg = luminance(color)
+        return (max(fg, bg) + 0.05) / (min(fg, bg) + 0.05)
+
+    if contrast(target) < 4.0:
+        target = "#ffffff" if contrast("#ffffff") > contrast("#000000") else "#000000"
+    for step in range(101):
+        channels = []
+        for offset in (1, 3, 5):
+            a = int(original[offset:offset + 2], 16)
+            b = int(target[offset:offset + 2], 16)
+            channels.append(int(a + (b - a) * (step / 100) + 0.5))
+        color = "#" + "".join(f"{channel:02x}" for channel in channels)
+        if contrast(color) >= 4.0:
+            break
+    return color
+
+
+comment_pattern = re.compile(r"tinty-comment\((#[0-9a-fA-F]{6}),(#[0-9a-fA-F]{6}),(#[0-9a-fA-F]{6})\)")
+for path in (source / "codium").glob("*.json"):
+    text = comment_pattern.sub(comment_color, path.read_text())
+    if "tinty-comment(" in text:
+        raise SystemExit(f"Invalid comment color in {path.name}")
+    json.loads(text)
+    path.write_text(text)
+
 for path in source.rglob("*"):
     if path.is_file():
         destination = target / path.relative_to(source)

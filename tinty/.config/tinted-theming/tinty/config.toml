@@ -157,6 +157,22 @@ themes-dir = "themes/zen-usercontent"
 supported-systems = ["base16", "base24"]
 write-to-file = ["~/.var/app/app.zen_browser.zen/.zen/inu34ona.Default (release)/chrome/userContent.css"]
 
+# Local VSCodium extension. Generate metadata too so light/dark classification
+# follows the palette. Reload the editor window if changes are not picked up.
+[[items]]
+name = "codium-package"
+path = "~/.config/tinted-theming/tinty"
+themes-dir = "themes/codium-package"
+supported-systems = ["base16", "base24"]
+write-to-file = ["~/.vscode-oss/extensions/tinty-local.tinty-0.1.0/package.json"]
+
+[[items]]
+name = "codium"
+path = "~/.config/tinted-theming/tinty"
+themes-dir = "themes/codium"
+supported-systems = ["base16", "base24"]
+write-to-file = ["~/.vscode-oss/extensions/tinty-local.tinty-0.1.0/themes/tinty-color-theme.json"]
+
 # Pi hot-reloads this file once the tinty theme is selected.
 [[items]]
 name = "pi"

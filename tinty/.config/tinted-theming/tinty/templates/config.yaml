@@ -1,4 +1,12 @@
 # Generate app files from the selected palette, subject to supported-systems.
+codium:
+  filename: "themes/codium/{{ scheme-system }}-{{ scheme-slug }}.json"
+  supported-systems: [base16, base24]
+
+codium-package:
+  filename: "themes/codium-package/{{ scheme-system }}-{{ scheme-slug }}.json"
+  supported-systems: [base16, base24]
+
 pi:
   filename: "themes/pi/{{ scheme-system }}-{{ scheme-slug }}.json"
   supported-systems: [base16, base24]
