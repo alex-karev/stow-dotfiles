@@ -40,3 +40,12 @@ for version in 5 6; do
     file="$config_dir/qt${version}ct/qt${version}ct.conf"
     [[ ! -f "$file" ]] || touch -- "$file"
 done
+
+# The GTK portal caches user CSS. Refresh only an already-running GTK backend;
+# leave the main portal and Hyprland's screencasting backend untouched.
+if command -v systemctl >/dev/null 2>&1 && \
+    systemctl --user is-active --quiet xdg-desktop-portal-gtk.service; then
+    if ! systemctl --user restart xdg-desktop-portal-gtk.service; then
+        printf 'GTK appearance: could not restart xdg-desktop-portal-gtk.service\n' >&2
+    fi
+fi
