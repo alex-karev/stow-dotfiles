@@ -1,4 +1,7 @@
 [opener]
+desktop = [
+    { run = 'xdg-open %s', orphan = true, for = "unix", desc = "Open with default app" },
+]
 nomacs = [
     { run = 'nomacs %s', orphan = true, desc = "Open with nomacs" }
 ]
@@ -8,6 +11,14 @@ mpv = [
 
 [open]
 prepend_rules = [
+  { url = "*.{pptx,PPTX,psd,PSD,psb,PSB,svg,SVG,svgz,SVGZ}", use = "desktop" },
+  { mime = "application/vnd.openxmlformats-officedocument.presentationml.presentation", use = "desktop" },
+  { mime = "application/wps-office.pptx", use = "desktop" },
+  { mime = "image/vnd.adobe.photoshop", use = "desktop" },
+  { mime = "image/x-psd", use = "desktop" },
+  { mime = "image/x-psb", use = "desktop" },
+  { mime = "image/svg+xml", use = "desktop" },
+  { mime = "image/svg+xml-compressed", use = "desktop" },
 	{ mime = "image/*", use = "nomacs" },
   { mime = "video/*", use = "mpv" },
 ]
