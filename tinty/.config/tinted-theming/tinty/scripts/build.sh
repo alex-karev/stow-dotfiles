@@ -60,6 +60,10 @@ for source in sorted((root / "templates").iterdir()):
     content = pattern.sub(lambda match: "{{" + accents[match[1]] + match[2] + "}}", content)
     if re.search(r"\{\{\s*(?:primary|secondary)\b", content):
         raise SystemExit(f"Unresolved accent alias in {source.name}")
+    # Pass the rendered palette colors to the shared dim-color resolver.
+    content = content.replace(
+        "{{tinty-dim-hex}}", "tinty-dim({{base00-hex}},{{base03-hex}},{{base05-hex}})"
+    )
     (target / source.name).write_text(content)
 print(f"Building themes: primary={accents['primary']}, secondary={accents['secondary']}", flush=True)
 PY
@@ -68,6 +72,7 @@ PY
 tinty --config "$root/config.toml" build "$work" "$@"
 
 python3 - "$work/themes" "$root/themes" <<'PY'
+from functools import cache
 from pathlib import Path
 import json
 import os
@@ -98,45 +103,50 @@ for path in (source / "pi").glob("*.json"):
         theme["vars"][name] = "#" + "".join(f"{channel:02x}" for channel in channels)
     path.write_text(json.dumps(theme, indent=2) + "\n")
 
-# Match the adaptive Comment highlight in templates/neovim.mustache exactly.
+# Measure the relative luminance of a six-digit sRGB color.
 def luminance(color):
     result = 0
-    for offset, weight in zip((1, 3, 5), (0.2126, 0.7152, 0.0722)):
+    for offset, weight in zip((0, 2, 4), (0.2126, 0.7152, 0.0722)):
         channel = int(color[offset:offset + 2], 16) / 255
         channel = channel / 12.92 if channel <= 0.04045 else ((channel + 0.055) / 1.055) ** 2.4
         result += channel * weight
     return result
 
 
-def comment_color(match):
-    background, original, target = match.groups()
+# Keep base03 when readable; otherwise blend toward base05 to reach 4:1.
+@cache
+def dim_color(background, original, target):
     bg = luminance(background)
 
+    # Measure contrast against this scheme's background.
     def contrast(color):
         fg = luminance(color)
         return (max(fg, bg) + 0.05) / (min(fg, bg) + 0.05)
 
+    # Fall back to black or white if the scheme foreground is too dim.
     if contrast(target) < 4.0:
-        target = "#ffffff" if contrast("#ffffff") > contrast("#000000") else "#000000"
+        target = "ffffff" if contrast("ffffff") > contrast("000000") else "000000"
+    start, end = bytes.fromhex(original), bytes.fromhex(target)
+
+    # Use the first one-percent blend that meets the contrast floor.
     for step in range(101):
-        channels = []
-        for offset in (1, 3, 5):
-            a = int(original[offset:offset + 2], 16)
-            b = int(target[offset:offset + 2], 16)
-            channels.append(int(a + (b - a) * (step / 100) + 0.5))
-        color = "#" + "".join(f"{channel:02x}" for channel in channels)
+        color = bytes(int(a + (b - a) * (step / 100) + 0.5) for a, b in zip(start, end)).hex()
         if contrast(color) >= 4.0:
-            break
-    return color
+            return color
+    raise SystemExit(f"Could not resolve dim color for background {background}")
 
 
-comment_pattern = re.compile(r"tinty-comment\((#[0-9a-fA-F]{6}),(#[0-9a-fA-F]{6}),(#[0-9a-fA-F]{6})\)")
-for path in (source / "codium").glob("*.json"):
-    text = comment_pattern.sub(comment_color, path.read_text())
-    if "tinty-comment(" in text:
-        raise SystemExit(f"Invalid comment color in {path.name}")
-    json.loads(text)
-    path.write_text(text)
+# Resolve shared dim text in staged outputs before publishing any theme.
+hex_color = r"([0-9a-fA-F]{6})"
+dim_pattern = re.compile(r"tinty-dim\(" + ",".join([hex_color] * 3) + r"\)")
+for directory in ("codium", "pi", "neovim", "kitty", "foot", "terminal-sequences"):
+    for path in (source / directory).glob("*.*"):
+        text = dim_pattern.sub(lambda match: dim_color(*match.groups()), path.read_text())
+        if "tinty-dim(" in text:
+            raise SystemExit(f"Invalid dim color in {path}")
+        if path.suffix == ".json":
+            json.loads(text)
+        path.write_text(text)
 
 for path in source.rglob("*"):
     if path.is_file():
