@@ -139,7 +139,7 @@ def dim_color(background, original, target):
 # Resolve shared dim text in staged outputs before publishing any theme.
 hex_color = r"([0-9a-fA-F]{6})"
 dim_pattern = re.compile(r"tinty-dim\(" + ",".join([hex_color] * 3) + r"\)")
-for directory in ("codium", "pi", "neovim", "kitty", "foot", "terminal-sequences", "noctalia"):
+for directory in ("codium", "pi", "neovim", "kitty", "foot", "terminal-sequences", "noctalia", "btop"):
     for path in (source / directory).glob("*.*"):
         text = dim_pattern.sub(lambda match: dim_color(*match.groups()), path.read_text())
         if "tinty-dim(" in text:
